@@ -1,0 +1,328 @@
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
+import {
+  createAudioEngine, EMPTY_FEATURES, sampleAudio,
+} from "./audio";
+import type { AudioEngine, Features } from "./audio";
+import { drawVisualizer } from "./visualizer";
+import type { Palette, Preferences, Shape } from "./visualizer";
+
+const STORAGE_KEY = "sonora:preferencias:v1";
+const MAX_FILE_BYTES = 200 * 1024 * 1024;
+
+/**
+ * As preferências não são informações musicais nem pessoais.
+ * Se o armazenamento local estiver bloqueado, o SONORA continua funcionando.
+ */
+function initialPreferences(): Preferences {
+  const reduceBySystem = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const base: Preferences = {
+    palette: "ocean", shape: "rings", movement: 45, reducedMotion: reduceBySystem,
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<Preferences> | null;
+    if (!saved) return base;
+    return {
+      palette: saved.palette === "sunset" || saved.palette === "mono" ? saved.palette : "ocean",
+      shape: saved.shape === "bars" || saved.shape === "waves" ? saved.shape : "rings",
+      movement: typeof saved.movement === "number"
+        ? Math.max(0, Math.min(100, saved.movement)) : base.movement,
+      reducedMotion: typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : base.reducedMotion,
+    };
+  } catch {
+    return base;
+  }
+}
+
+function formatTime(value: number): string {
+  if (!Number.isFinite(value)) return "0:00";
+  const seconds = Math.floor(Math.max(0, value));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function Meter({ label, value, description }: {
+  label: string; value: number; description: string;
+}) {
+  return (
+    <div className="meter">
+      <div className="meter-heading">
+        <span>{label}</span><strong>{value}%</strong>
+      </div>
+      <progress max="100" value={value} aria-label={label} />
+      <small>{description}</small>
+    </div>
+  );
+}
+
+export default function App() {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<AudioEngine | null>(null);
+  const fileUrlRef = useRef<string | null>(null);
+  const preferencesRef = useRef<Preferences>(initialPreferences());
+  const visualsPausedRef = useRef(false);
+
+  const [preferences, setPreferences] = useState<Preferences>(initialPreferences);
+  const [visualsPaused, setVisualsPaused] = useState(false);
+  const [features, setFeatures] = useState<Features>(EMPTY_FEATURES);
+  const [fileName, setFileName] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [error, setError] = useState("");
+
+  preferencesRef.current = preferences;
+  visualsPausedRef.current = visualsPaused;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+    } catch {
+      // Safari/modos privados podem rejeitar escrita sem impedir uso do app.
+    }
+  }, [preferences]);
+
+  useEffect(() => {
+    let id = 0;
+    let lastTextUpdate = 0;
+    let lastReducedPaint = 0;
+
+    // O desenho independe da renderização do React: evita render a cada frame.
+    function tick(time: number) {
+      const audio = audioRef.current;
+      if (!visualsPausedRef.current) {
+        const active = Boolean(audio && !audio.paused && engineRef.current);
+        const values = active ? sampleAudio(engineRef.current!, time) : EMPTY_FEATURES;
+        const reduced = preferencesRef.current.reducedMotion;
+        if (canvasRef.current && (!reduced || time - lastReducedPaint >= 1000)) {
+          drawVisualizer(canvasRef.current, values, preferencesRef.current, time);
+          lastReducedPaint = time;
+        }
+        if (time - lastTextUpdate >= 250) {
+          setFeatures(values);
+          lastTextUpdate = time;
+        }
+      }
+      id = requestAnimationFrame(tick);
+    }
+
+    id = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(id);
+      if (fileUrlRef.current) URL.revokeObjectURL(fileUrlRef.current);
+      if (engineRef.current) void engineRef.current.context.close();
+    };
+  }, []);
+
+  function changePreference<K extends keyof Preferences>(key: K, value: Preferences[K]) {
+    setPreferences((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function selectFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // selecionar o mesmo arquivo novamente continua funcionando
+    if (!file) return;
+    setError("");
+    if (!file.type.startsWith("audio/") &&
+        !/\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)$/i.test(file.name)) {
+      setError("Selecione um arquivo de áudio compatível com o navegador.");
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setError("Para preservar o desempenho, escolha um arquivo de até 200 MB.");
+      return;
+    }
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    if (fileUrlRef.current) URL.revokeObjectURL(fileUrlRef.current);
+    // A Blob URL aponta para o arquivo local: não há upload nem gravação no cache.
+    const url = URL.createObjectURL(file);
+    fileUrlRef.current = url;
+    audio.src = url;
+    audio.load();
+    setFeatures(EMPTY_FEATURES);
+    if (engineRef.current) {
+      engineRef.current.baseline = 0;
+      engineRef.current.lastPeakAt = 0;
+    }
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    setFileName(file.name);
+  }
+
+  async function togglePlayback() {
+    const audio = audioRef.current;
+    if (!audio || !fileName) return;
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    setError("");
+    try {
+      if (!engineRef.current) engineRef.current = createAudioEngine(audio);
+      // Resume deve ocorrer após gesto explícito do usuário (política do navegador).
+      await engineRef.current.context.resume();
+      await audio.play();
+    } catch {
+      setError("Não foi possível reproduzir o arquivo neste navegador. Tente MP3 ou WAV.");
+    }
+  }
+
+  function resetPreferences() {
+    setPreferences({
+      palette: "ocean", shape: "rings", movement: 45,
+      reducedMotion: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+    });
+  }
+
+  return (
+    <main className="shell">
+      <header className="site-header">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">◉</span>
+          <span>SONORA <small>music experience</small></span>
+        </div>
+        <span className="research-badge">Protótipo acadêmico</span>
+      </header>
+
+      <section className="intro" aria-labelledby="intro-title">
+        <p className="eyebrow">Música além do som</p>
+        <h1 id="intro-title">Explore a música <span>de outra forma.</span></h1>
+        <p>Transforme características do áudio em formas, cores e movimentos.
+          Você escolhe como visualizar. Esta é uma experiência experimental,
+          criada com foco em acessibilidade.</p>
+      </section>
+
+      <section className="workspace" aria-label="Experiência musical interativa">
+        <div className="stage-card">
+          <div className="stage-heading">
+            <div>
+              <p className="eyebrow">VISUALIZAÇÃO SONORA</p>
+              <h2>{fileName ? "Sua experiência" : "Uma nova perspectiva"}</h2>
+            </div>
+            <span className="privacy-label">● Processamento local</span>
+          </div>
+
+          <canvas
+            className="stage"
+            ref={canvasRef}
+            role="img"
+            aria-label="Visualização artística das características do áudio. Os valores equivalentes de intensidade e frequências estão apresentados em texto logo abaixo."
+          />
+          <div className="stage-caption">
+            <span>{visualsPaused ? "Visual pausado" :
+              playing ? "Reproduzindo e analisando" : "Selecione um áudio para começar"}</span>
+            <span>Picos de energia: {features.peak ? "detectado (estimado)" : "sem pico recente"}</span>
+          </div>
+
+          <div className="player">
+            <label className="upload" htmlFor="audio-file">Escolher música</label>
+            <input
+              id="audio-file" type="file" accept="audio/*"
+              onChange={selectFile} aria-describedby="privacy-note"
+            />
+            <button type="button" className="play-button"
+              onClick={() => { void togglePlayback(); }}
+              disabled={!fileName}>
+              {playing ? "Pausar áudio" : "Reproduzir"}
+            </button>
+          </div>
+          <div className="track-info">
+            <span className="file-name" title={fileName}>{fileName || "Nenhuma música selecionada"}</span>
+            <span>{formatTime(currentTime)} / {formatTime(duration)}</span>
+          </div>
+          <label className="sr-only" htmlFor="seek">Posição de reprodução</label>
+          <input
+            id="seek" className="seek" type="range" min="0"
+            max={duration || 1} step="0.1" value={Math.min(currentTime, duration || 1)}
+            onChange={(event) => {
+              const audio = audioRef.current;
+              if (audio && Number.isFinite(duration)) audio.currentTime = Number(event.target.value);
+            }}
+            disabled={!fileName || duration <= 0}
+          />
+          <p id="privacy-note" className="helper">O arquivo fica no seu dispositivo. Ele não é enviado
+            a servidores e não é guardado para a próxima sessão.</p>
+          {error && <p className="error" role="alert">{error}</p>}
+          <audio
+            ref={audioRef}
+            preload="metadata"
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+            onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+            onLoadedMetadata={(event) => {
+              const value = event.currentTarget.duration;
+              setDuration(Number.isFinite(value) ? value : 0);
+            }}
+            onError={() => {
+              if (fileUrlRef.current) setError("O navegador não conseguiu abrir este áudio. Tente outro formato.");
+            }}
+          />
+        </div>
+
+        <aside className="control-card" aria-labelledby="control-heading">
+          <p className="eyebrow">FAÇA DO SEU JEITO</p>
+          <h2 id="control-heading">Personalize a experiência</h2>
+          <p>As associações entre cores e música são escolhas de visualização, não significados universais.</p>
+
+          <label htmlFor="palette">Paleta de cores</label>
+          <select id="palette" value={preferences.palette}
+            onChange={(event) => changePreference("palette", event.target.value as Palette)}>
+            <option value="ocean">Oceano (verde e azul)</option>
+            <option value="sunset">Pôr do sol (laranja e rosa)</option>
+            <option value="mono">Alto contraste (tons claros)</option>
+          </select>
+
+          <label htmlFor="shape">Formato da visualização</label>
+          <select id="shape" value={preferences.shape}
+            onChange={(event) => changePreference("shape", event.target.value as Shape)}>
+            <option value="rings">Círculos</option>
+            <option value="bars">Barras</option>
+            <option value="waves">Ondas</option>
+          </select>
+
+          <label htmlFor="movement">Intensidade do movimento: {preferences.movement}%</label>
+          <input id="movement" type="range" min="0" max="100" step="5"
+            value={preferences.movement}
+            onChange={(event) => changePreference("movement", Number(event.target.value))} />
+
+          <label className="check-row" htmlFor="reduce">
+            <input id="reduce" type="checkbox" checked={preferences.reducedMotion}
+              onChange={(event) => changePreference("reducedMotion", event.target.checked)} />
+            <span>Reduzir movimentos</span>
+          </label>
+          <button className="secondary-button" type="button"
+            aria-pressed={visualsPaused}
+            onClick={() => setVisualsPaused((previous) => !previous)}>
+            {visualsPaused ? "Retomar visualização" : "Pausar visualização"}
+          </button>
+          <button className="text-button" type="button" onClick={resetPreferences}>
+            Restaurar configurações
+          </button>
+        </aside>
+      </section>
+
+      <section className="metrics-section" aria-labelledby="metrics-title">
+        <div>
+          <p className="eyebrow">ENTENDA O QUE ESTÁ VENDO</p>
+          <h2 id="metrics-title">Características do áudio</h2>
+          <p>Indicadores aproximados, sem identificação automática de instrumentos ou emoções.</p>
+        </div>
+        <div className="metrics-grid">
+          <Meter label="Intensidade" value={features.intensity} description="Amplitude aproximada do sinal" />
+          <Meter label="Graves" value={features.bass} description="Energia de 20 a 250 Hz" />
+          <Meter label="Médios" value={features.mid} description="Energia de 250 a 2.000 Hz" />
+          <Meter label="Agudos" value={features.high} description="Energia de 2.000 a 8.000 Hz" />
+        </div>
+      </section>
+
+      <footer className="footer">
+        <p><strong>SONORA</strong> · Projeto acadêmico experimental em tecnologia e acessibilidade.</p>
+        <p>Não substitui a experiência auditiva. Sua utilidade será avaliada com o público-alvo.</p>
+      </footer>
+    </main>
+  );
+}
