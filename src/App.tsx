@@ -218,11 +218,13 @@ export default function App() {
           </div>
 
           <div className="player">
-            <label className="upload" htmlFor="audio-file">Escolher música</label>
-            <input
-              id="audio-file" type="file" accept="audio/*"
-              onChange={selectFile} aria-describedby="privacy-note"
-            />
+            <label className="upload">
+              Escolher música
+              <input
+                id="audio-file" type="file" accept="audio/*"
+                onChange={selectFile} aria-describedby="privacy-note"
+              />
+            </label>
             <button type="button" className="play-button"
               onClick={() => { void togglePlayback(); }}
               disabled={!fileName}>
