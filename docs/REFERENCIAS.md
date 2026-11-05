@@ -1,0 +1,30 @@
+# Referências técnicas e bibliográficas
+
+**Critério:** links oficiais e identificáveis. A lista técnica explica ferramentas; **não** representa revisão bibliográfica de artigos científicos. Antes da entrega acadêmica, revisar a formatação ABNT NBR 6023 vigente e registrar data de acesso.
+
+## Tecnologias da implementação
+
+1. META OPEN SOURCE. **React: documentação oficial**. Disponível em: https://react.dev/ . Finalidade: interface baseada em componentes e estado.
+2. MICROSOFT. **TypeScript: documentação oficial**. Disponível em: https://www.typescriptlang.org/docs/ . Finalidade: tipagem e manutenção.
+3. VITE. **Getting Started**. Disponível em: https://vite.dev/guide/ . Finalidade: servidor de desenvolvimento e build estático.
+4. MOZILLA DEVELOPER NETWORK (MDN). **Web Audio API: Visualizations with Web Audio API**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Visualizations_with_Web_Audio_API . Finalidade: obtenção de amostras e visualização com `AnalyserNode`.
+5. MDN. **Canvas API**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API . Finalidade: renderização visual 2D.
+6. MDN. **Service Worker API**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API . Finalidade: cache local de recursos estáticos.
+7. MDN. **Web Application Manifest**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/Manifest . Finalidade: metadados do aplicativo instalável.
+8. MDN. **MediaElementAudioSourceNode**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/MediaElementAudioSourceNode . Finalidade: ponte do reprodutor HTML para o processamento de áudio.
+
+## Diretrizes de acessibilidade
+
+9. WORLD WIDE WEB CONSORTIUM (W3C). **Web Content Accessibility Guidelines (WCAG) 2.2**. Disponível em: https://www.w3.org/TR/WCAG22/ .
+10. W3C BRASIL. **Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2: tradução em português**. Disponível em: https://www.w3c.br/traducoes/wcag/wcag22-pt-BR/ .
+
+## Pesquisa acadêmica: levantamento ainda pendente
+
+- Revisar artigos sobre música e experiência surda, visualização interativa do som e co-design/tecnologia assistiva.
+- Conferir autoria, ano, periódico/evento, DOI, metodologia e resultados dos trabalhos inicialmente sugeridos (incluindo SonoCraftAR, MUSTEM e Nanayakkara et al.). **Nenhuma referência não verificada é usada como comprovação.**
+- Incorporar trabalhos científicos confiáveis à bibliografia apenas após consulta e leitura crítica.
+- Registrar como as fontes embasam decisões do produto e da avaliação, evitando citações ornamentais.
+
+## Política de dependências
+
+Qualquer nova biblioteca deverá registrar: nome, licença, versão testada, URL oficial, finalidade, alternativas consideradas e impacto de acessibilidade/privacidade. Pacotes transitivos são documentados pelo arquivo de lock gerado ao instalar dependências.
