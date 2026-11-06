@@ -1,8 +1,8 @@
 # SONORA — Sistema visual
 
 **Modalidade:** Operar (controles) + Experienciar (palco de visualização).
-**Status:** diretrizes propostas para revisão; inspeção visual automatizada
-do Impeccable ainda não executada neste ambiente.
+**Status:** diretrizes aplicadas à interface. Detector Impeccable executado
+no GitHub Actions; validação manual com usuários e dispositivos pendente.
 
 ## Direção
 
@@ -70,10 +70,12 @@ a cerca de um quadro por segundo, preservando leitura dos indicadores.
 Diretrizes de design consultadas em
 https://impeccable.style/ e
 https://github.com/pbakaus/impeccable .
-A execução da CLI requer instalação local (não incluída como dependência
-do aplicativo): `npx impeccable install`. Em seguida, no Codex,
-`$impeccable init`, `$impeccable audit` e `$impeccable polish`,
-conforme a versão instalada e a documentação oficial.
-Não declarar detector ou hooks executados até registrar evidência real.
+Detector CLI 4.8.0 executado no CI para código e visual mobile. O primeiro
+scan visual detectou cartões aninhados e legendas pequenas, corrigidos
+na interface. Consulte o workflow para o resultado mais recente.
+Para ativar o skill e hooks do Codex localmente, instale com
+`npx impeccable install`, depois utilize `$impeccable init`,
+`$impeccable audit` e `$impeccable polish` conforme a versão disponível.
+Os hooks locais ainda não foram instalados.
 
 Não substituir avaliação com usuários por avaliações de ferramenta.
