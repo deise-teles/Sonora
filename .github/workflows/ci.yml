@@ -20,6 +20,8 @@ jobs:
           node-version: "22"
       - name: Instalar dependências
         run: npm install --no-audit --no-fund
+      - name: Testar preferências de tema e visualização
+        run: npm test
       - name: Verificar TypeScript e gerar PWA
         run: npm run build
       - name: Verificar arquivos básicos da versão estática
