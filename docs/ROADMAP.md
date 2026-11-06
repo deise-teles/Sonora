@@ -19,6 +19,15 @@ Sem datas de entrega fixadas pela instituição; o escopo pode mudar após revis
 - [ ] Gerar ícones PNG 192/512, configurar capturas e conferir instalação.
 - [ ] Executar build, testes automatizados e smoke em dispositivos reais.
 
+## Fase 1.1 — Personalização visual (em revisão)
+
+- [x] Implementar tema claro/escuro/sistema com persistência.
+- [x] Criar sete paletas e seis visualizações sobre os indicadores existentes.
+- [x] Registrar PRODUCT.md e DESIGN.md para revisão de design.
+- [x] Incluir testes unitários para preferências e tema.
+- [ ] Conferir contraste, capturas mobile/desktop e navegação em navegador.
+- [ ] Executar detector e auditoria Impeccable no ambiente Codex.
+
 ## Fase 2 — Acessibilidade e experiência
 
 - [ ] Medir contraste, percorrer interface por teclado e leitor de tela.
