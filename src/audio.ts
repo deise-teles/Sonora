@@ -8,6 +8,7 @@
  * Fundamento: Web Audio API / AnalyserNode
  * https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode
  */
+import { calculateBandLevel, calculateRms, sanitizeFeatures } from "./audio-math";
 
 export type Features = {
   intensity: number; // 0 a 100: amplitude RMS normalizada para a interface
@@ -49,23 +50,6 @@ export function createAudioEngine(element: HTMLAudioElement): AudioEngine {
   };
 }
 
-/** Estima a energia média dos bins FFT dentro de uma banda. */
-function spectralBand(
-  data: Uint8Array<ArrayBuffer>,
-  sampleRate: number,
-  fftSize: number,
-  lowHz: number,
-  highHz: number,
-): number {
-  const hzPerBin = sampleRate / fftSize;
-  const from = Math.max(0, Math.floor(lowHz / hzPerBin));
-  const to = Math.min(data.length, Math.ceil(highHz / hzPerBin));
-  if (to <= from) return 0;
-  let total = 0;
-  for (let i = from; i < to; i += 1) total += data[i];
-  return Math.round((total / (to - from) / 255) * 100);
-}
-
 /**
  * Lê uma janela de amostras. RMS mede amplitude; a heurística de pico compara
  * a energia atual à linha de base e usa intervalo mínimo para reduzir repetições.
@@ -74,12 +58,8 @@ export function sampleAudio(engine: AudioEngine, now: number): Features {
   engine.analyser.getByteTimeDomainData(engine.waveform);
   engine.analyser.getByteFrequencyData(engine.spectrum);
 
-  let energy = 0;
-  for (const sample of engine.waveform) {
-    const centered = (sample - 128) / 128;
-    energy += centered * centered;
-  }
-  const rms = Math.sqrt(energy / engine.waveform.length);
+  const centeredWaveform = Array.from(engine.waveform, (sample) => (sample - 128) / 128);
+  const rms = calculateRms(centeredWaveform);
   const previousBaseline = engine.baseline;
   engine.baseline = previousBaseline * 0.92 + rms * 0.08;
   const peak = rms > 0.10 &&
@@ -87,11 +67,11 @@ export function sampleAudio(engine: AudioEngine, now: number): Features {
     now - engine.lastPeakAt > 320;
   if (peak) engine.lastPeakAt = now;
 
-  return {
+  return sanitizeFeatures({
     intensity: Math.min(100, Math.round(rms * 145)),
-    bass: spectralBand(engine.spectrum, engine.context.sampleRate, engine.analyser.fftSize, 20, 250),
-    mid: spectralBand(engine.spectrum, engine.context.sampleRate, engine.analyser.fftSize, 250, 2000),
-    high: spectralBand(engine.spectrum, engine.context.sampleRate, engine.analyser.fftSize, 2000, 8000),
+    bass: calculateBandLevel(engine.spectrum, engine.context.sampleRate, engine.analyser.fftSize, 20, 250),
+    mid: calculateBandLevel(engine.spectrum, engine.context.sampleRate, engine.analyser.fftSize, 250, 2000),
+    high: calculateBandLevel(engine.spectrum, engine.context.sampleRate, engine.analyser.fftSize, 2000, 8000),
     peak,
-  };
+  });
 }
