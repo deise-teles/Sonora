@@ -24,6 +24,9 @@ jobs:
         run: npm test
       - name: Verificar TypeScript e gerar PWA
         run: npm run build
+      - name: Impeccable — detector de qualidade de interface (informativo)
+        run: npx --yes impeccable@4.8.0 detect --github src/
+        continue-on-error: true
       - name: Verificar arquivos básicos da versão estática
         run: |
           test -f dist/index.html
