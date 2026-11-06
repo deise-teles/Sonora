@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   calculateBandLevel, calculateRms, sanitizeFeatures,
 } from "../src/audio-math.ts";
+import { sampleAudio } from "../src/audio.ts";
 
 test("silêncio tem amplitude RMS zero", () => {
   assert.equal(calculateRms(new Float32Array(64)), 0);
@@ -48,4 +49,22 @@ test("faixas inválidas e métricas extremas são sanitizadas", () => {
     intensity: Number.NaN, bass: -5, mid: 130, high: Number.POSITIVE_INFINITY,
     peak: "sim",
   }), { intensity: 0, bass: 0, mid: 100, high: 0, peak: false });
+});
+
+test("amplitude é calculada das amostras PCM float sem quantização de byte", () => {
+  const samples = Array.from({ length: 1_000 }, (_, i) =>
+    0.5 * Math.sin((2 * Math.PI * i) / 1_000));
+  const engine = {
+    analyser: {
+      fftSize: 2_048,
+      getFloatTimeDomainData: (target) => target.set(samples),
+      getByteFrequencyData: (target) => target.fill(0),
+    },
+    context: { sampleRate: 44_100 },
+    waveform: new Float32Array(1_000),
+    spectrum: new Uint8Array(1_024),
+    baseline: 0,
+    lastPeakAt: 0,
+  };
+  assert.equal(sampleAudio(engine, 1_000).intensity, 51);
 });

@@ -1,9 +1,9 @@
 /**
  * Extrator simples de características sonoras do SONORA.
  *
- * IMPORTANTE: intensidade e bandas são medidas aproximadas de sinal, NÃO emoções,
- * instrumentos, qualidade musical ou decibéis físicos. Picos de energia detectados
- * não devem ser confundidos com BPM ou batidas reconhecidas com precisão.
+ * IMPORTANTE: intensidade e bandas são medidas relativas do sinal, NÃO emoções,
+ * instrumentos, qualidade musical ou decibéis físicos. Picos de amplitude RMS
+ * estimados não devem ser confundidos com BPM ou batidas reconhecidas.
  *
  * Fundamento: Web Audio API / AnalyserNode
  * https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode
@@ -12,11 +12,17 @@ import { calculateBandLevel, calculateRms, sanitizeFeatures } from "./audio-math
 
 export type Features = {
   intensity: number; // 0 a 100: amplitude RMS normalizada para a interface
-  bass: number;      // 0 a 100: energia espectral aproximada de 20–250 Hz
-  mid: number;       // 0 a 100: energia aproximada de 250–2.000 Hz
-  high: number;      // 0 a 100: energia aproximada de 2.000–8.000 Hz
-  peak: boolean;     // pico relativo de energia estimado neste instante
+  bass: number;      // 0 a 100: magnitude espectral relativa de 20–250 Hz
+  mid: number;       // 0 a 100: magnitude relativa de 250–2.000 Hz
+  high: number;      // 0 a 100: magnitude relativa de 2.000–8.000 Hz
+  peak: boolean;     // pico de amplitude RMS estimado neste instante
 };
+
+const BASELINE_ALPHA = 0.08;
+const PEAK_MIN_RMS = 0.10;
+const PEAK_ABSOLUTE_THRESHOLD = 0.12;
+const PEAK_BASELINE_RATIO = 1.5;
+const PEAK_COOLDOWN_MS = 320;
 
 export const EMPTY_FEATURES: Features = {
   intensity: 0, bass: 0, mid: 0, high: 0, peak: false,
@@ -26,7 +32,7 @@ export type AudioEngine = {
   context: AudioContext;
   analyser: AnalyserNode;
   gain: GainNode;
-  waveform: Uint8Array<ArrayBuffer>;
+  waveform: Float32Array<ArrayBuffer>;
   spectrum: Uint8Array<ArrayBuffer>;
   baseline: number;
   lastPeakAt: number;
@@ -39,6 +45,9 @@ export function createAudioEngine(element: HTMLAudioElement): AudioEngine {
   const analyser = context.createAnalyser();
   const gain = context.createGain();
   analyser.fftSize = 2048;
+  // A escala espectral usa a janela de referência definida para esta versão.
+  analyser.minDecibels = -100;
+  analyser.maxDecibels = -30;
   analyser.smoothingTimeConstant = 0.72;
   source.connect(analyser);
   analyser.connect(gain);
@@ -47,7 +56,7 @@ export function createAudioEngine(element: HTMLAudioElement): AudioEngine {
     context,
     analyser,
     gain,
-    waveform: new Uint8Array(analyser.fftSize),
+    waveform: new Float32Array(analyser.fftSize),
     spectrum: new Uint8Array(analyser.frequencyBinCount),
     baseline: 0,
     lastPeakAt: 0,
@@ -61,20 +70,21 @@ export function setOutputVolume(engine: AudioEngine, volume: number, muted = fal
 }
 
 /**
- * Lê uma janela de amostras. RMS mede amplitude; a heurística de pico compara
- * a energia atual à linha de base e usa intervalo mínimo para reduzir repetições.
+ * RMS resume a amplitude da janela PCM. A heurística estima um pico quando o
+ * RMS ultrapassa 0,10 e também max(0,12; 1,5 × linha de base); a linha de base
+ * usa média exponencial com alfa 0,08 e há intervalo mínimo de 320 ms. São
+ * limiares exploratórios, não uma detecção de batidas ou BPM.
  */
 export function sampleAudio(engine: AudioEngine, now: number): Features {
-  engine.analyser.getByteTimeDomainData(engine.waveform);
+  engine.analyser.getFloatTimeDomainData(engine.waveform);
   engine.analyser.getByteFrequencyData(engine.spectrum);
 
-  const centeredWaveform = Array.from(engine.waveform, (sample) => (sample - 128) / 128);
-  const rms = calculateRms(centeredWaveform);
+  const rms = calculateRms(engine.waveform);
   const previousBaseline = engine.baseline;
-  engine.baseline = previousBaseline * 0.92 + rms * 0.08;
-  const peak = rms > 0.10 &&
-    rms > Math.max(0.12, previousBaseline * 1.5) &&
-    now - engine.lastPeakAt > 320;
+  engine.baseline = previousBaseline * (1 - BASELINE_ALPHA) + rms * BASELINE_ALPHA;
+  const peak = rms > PEAK_MIN_RMS &&
+    rms > Math.max(PEAK_ABSOLUTE_THRESHOLD, previousBaseline * PEAK_BASELINE_RATIO) &&
+    now - engine.lastPeakAt > PEAK_COOLDOWN_MS;
   if (peak) engine.lastPeakAt = now;
 
   return sanitizeFeatures({

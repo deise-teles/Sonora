@@ -4,7 +4,7 @@ import {
   createAudioEngine, EMPTY_FEATURES, sampleAudio, setOutputVolume,
 } from "./audio";
 import type { AudioEngine, Features } from "./audio";
-import { recordPeak, resetPeakHistory, visiblePeaks } from "./peak-history";
+import { peakSnapshot, recordPeak, resetPeakHistory } from "./peak-history.ts";
 import { drawVisualizer } from "./visualizer";
 import { PALETTE_PRESETS, SHAPE_OPTIONS, parsePreferences, resolveTheme } from "./preferences";
 import type { Palette, Preferences, Shape, ThemeMode } from "./preferences";
@@ -74,6 +74,14 @@ export default function App() {
   const [peakCount, setPeakCount] = useState(0);
   const [error, setError] = useState("");
 
+  function presentPeakSnapshot(now: number) {
+    const snapshot = peakSnapshot(
+      latestFeaturesRef.current, peakHistoryRef.current, now, PEAK_RETENTION_MS,
+    );
+    setFeatures(snapshot.features);
+    setPeakCount(snapshot.count);
+  }
+
   preferencesRef.current = preferences;
   visualsPausedRef.current = visualsPaused;
   fileNameRef.current = fileName;
@@ -129,9 +137,7 @@ export default function App() {
           lastReducedPaint = time;
         }
         if (active && time - lastTextUpdate >= 250) {
-          const peaks = visiblePeaks(peakHistoryRef.current, time, PEAK_RETENTION_MS);
-          setFeatures({ ...values, peak: peaks.length > 0 });
-          setPeakCount(peaks.length);
+          presentPeakSnapshot(time);
           lastTextUpdate = time;
         }
       }
@@ -264,7 +270,7 @@ export default function App() {
           <div className="stage-caption">
             <span>{visualsPaused ? "Visual pausado" :
               playing ? "Reproduzindo e analisando" : "Selecione um áudio para começar"}</span>
-            <span>Picos estimados na janela de 1 s: {peakCount}</span>
+            <span>Picos de amplitude RMS estimados na janela de 1 s: {peakCount}</span>
           </div>
 
           <div className="player">
@@ -312,8 +318,14 @@ export default function App() {
             ref={audioRef}
             preload="metadata"
             onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onEnded={() => setPlaying(false)}
+            onPause={() => {
+              setPlaying(false);
+              presentPeakSnapshot(performance.now());
+            }}
+            onEnded={() => {
+              setPlaying(false);
+              presentPeakSnapshot(performance.now());
+            }}
             onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
             onSeeking={() => {
               // Uma busca pula trechos da linha do tempo; eventos anteriores não
@@ -387,13 +399,13 @@ export default function App() {
       <section className="metrics-section" aria-labelledby="metrics-title">
         <div>
           <h2 id="metrics-title">Características do áudio</h2>
-          <p>Indicadores aproximados, sem identificação automática de instrumentos ou emoções.</p>
+          <p>Escala visual relativa de 0 a 100: amplitude RMS e magnitudes espectrais do sinal, não medições calibradas de energia ou decibéis. A faixa disponível depende da taxa de amostragem. Sem identificação de instrumentos ou emoções.</p>
         </div>
         <div className="metrics-grid">
-          <Meter label="Intensidade" value={features.intensity} description="Amplitude aproximada do sinal" />
-          <Meter label="Graves" value={features.bass} description="Energia de 20 a 250 Hz" />
-          <Meter label="Médios" value={features.mid} description="Energia de 250 a 2.000 Hz" />
-          <Meter label="Agudos" value={features.high} description="Energia de 2.000 a 8.000 Hz" />
+          <Meter label="Intensidade" value={features.intensity} description="Amplitude RMS relativa" />
+          <Meter label="Graves" value={features.bass} description="Magnitude espectral relativa, 20–250 Hz" />
+          <Meter label="Médios" value={features.mid} description="Magnitude espectral relativa, 250–2.000 Hz" />
+          <Meter label="Agudos" value={features.high} description="Magnitude espectral relativa, 2.000–8.000 Hz" />
         </div>
       </section>
 

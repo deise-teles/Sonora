@@ -57,7 +57,7 @@
 **Interfaces:**
 - `recordPeak(history, detectedAt, retentionMs)` stores the detection timestamp.
 - `visiblePeaks(history, presentedAt, retentionMs)` returns retained timestamps without changing detection time.
-- `resetPeakHistory(history)` clears pending events and peak baseline/cooldown on a new file or seek.
+- `resetPeakHistory()` creates an empty event history; callers clear peak baseline/cooldown on a new file or seek.
 
 - [ ] Write sequence tests with a short event at `t=110`, presentation at `t=250`, expiry after the retention window, and a second event in the same UI interval.
 - [ ] Run the focused test and verify it fails because the history API is absent.

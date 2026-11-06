@@ -1,3 +1,5 @@
+import type { Features } from "./audio.ts";
+
 /**
  * Histórico temporário de instantes em que a heurística observou um pico.
  * O relógio recebido é o de detecção; a UI escolhe depois o instante em que
@@ -20,6 +22,14 @@ export function visiblePeaks(
   if (!Number.isFinite(presentedAt) || !Number.isFinite(retentionMs) || retentionMs <= 0) return [];
   return history.filter((time) => Number.isFinite(time) &&
     time <= presentedAt && time >= presentedAt - retentionMs);
+}
+
+/** Combina medidas e eventos no instante em que a interface os apresenta. */
+export function peakSnapshot(
+  features: Features, history: readonly number[], presentedAt: number, retentionMs: number,
+): { features: Features; count: number } {
+  const peaks = visiblePeaks(history, presentedAt, retentionMs);
+  return { features: { ...features, peak: peaks.length > 0 }, count: peaks.length };
 }
 
 /** Cria histórico vazio ao trocar faixa ou ao buscar para outra posição. */

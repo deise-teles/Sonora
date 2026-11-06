@@ -12,11 +12,15 @@
 6. MDN. **Service Worker API**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API . Finalidade: cache local de recursos estáticos.
 7. MDN. **Web Application Manifest**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/Manifest . Finalidade: metadados do aplicativo instalável.
 8. MDN. **MediaElementAudioSourceNode**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/MediaElementAudioSourceNode . Finalidade: ponte do reprodutor HTML para o processamento de áudio.
+9. MDN. **AnalyserNode.getFloatTimeDomainData()**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/getFloatTimeDomainData . Finalidade: leitura de amostras PCM em ponto flutuante para calcular RMS de amplitude.
+10. MDN. **AnalyserNode.getByteFrequencyData()**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/getByteFrequencyData . Finalidade: leitura dos valores em bytes da escala espectral definida pelo analisador.
+11. MDN. **AnalyserNode.maxDecibels**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/maxDecibels . Finalidade: documentar o limite superior da conversão de resultados FFT em bytes.
+12. W3C. **Web Audio API 1.1**. Disponível em: https://www.w3.org/TR/webaudio/ . Finalidade: especificação normativa de `AnalyserNode`, resolução espectral, suavização e métodos de amostragem.
 
 ## Diretrizes de acessibilidade
 
-9. WORLD WIDE WEB CONSORTIUM (W3C). **Web Content Accessibility Guidelines (WCAG) 2.2**. Disponível em: https://www.w3.org/TR/WCAG22/ .
-10. W3C BRASIL. **Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2: tradução em português**. Disponível em: https://www.w3c.br/traducoes/wcag/wcag22-pt-BR/ .
+13. WORLD WIDE WEB CONSORTIUM (W3C). **Web Content Accessibility Guidelines (WCAG) 2.2**. Disponível em: https://www.w3.org/TR/WCAG22/ .
+14. W3C BRASIL. **Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2: tradução em português**. Disponível em: https://www.w3c.br/traducoes/wcag/wcag22-pt-BR/ .
 
 ## Pesquisa acadêmica: levantamento ainda pendente
 
@@ -27,7 +31,7 @@
 
 ## Metodologia de design da interface
 
-11. BAKAUS, Paul. **Impeccable: design vocabulary for agents**.
+15. BAKAUS, Paul. **Impeccable: design vocabulary for agents**.
 Disponível em: https://impeccable.style/ e
 https://github.com/pbakaus/impeccable .
 Finalidade: orientar hierarquia, tokens, responsividade e inspeção de

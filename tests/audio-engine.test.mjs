@@ -19,8 +19,8 @@ test("analisador é conectado antes do ganho de saída e do destino", () => {
         frequencyBinCount: 1_024,
         smoothingTimeConstant: 0,
         connect: (node) => connections.push(["analyser", node]),
-        getByteTimeDomainData: (target) => target.set(
-          Array.from({ length: target.length }, (_, i) => i % 2 ? 96 : 160),
+        getFloatTimeDomainData: (target) => target.set(
+          Array.from({ length: target.length }, (_, i) => i % 2 ? -0.25 : 0.25),
         ),
         getByteFrequencyData: (target) => { target.fill(0); target[20] = 255; },
       };
@@ -44,12 +44,12 @@ test("analisador é conectado antes do ganho de saída e do destino", () => {
 });
 
 test("volume é limitado a zero–cem por cento sem alterar buffers de análise", () => {
-  const waveform = new Uint8Array([0, 128, 255]);
+  const waveform = new Float32Array([-0.25, 0, 0.25]);
   const engine = {
     gain: { gain: { value: 1 } }, waveform,
     analyser: {
       fftSize: 2_048,
-      getByteTimeDomainData: (target) => target.set(waveform),
+      getFloatTimeDomainData: (target) => target.set(waveform),
       getByteFrequencyData: (target) => { target.fill(0); target[20] = 255; },
     },
     context: { sampleRate: 8_000 },
@@ -68,5 +68,5 @@ test("volume é limitado a zero–cem por cento sem alterar buffers de análise"
   assert.equal(engine.gain.gain.value, 1);
   setOutputVolume(engine, 100, true);
   assert.equal(engine.gain.gain.value, 0);
-  assert.deepEqual([...engine.waveform], [0, 128, 255]);
+  assert.deepEqual([...engine.waveform], [-0.25, 0, 0.25]);
 });
