@@ -1,6 +1,6 @@
 # SONORA v0.2 Quality Implementation Plan
 
-> **Status:** implementation and local checks complete; dispatch/results from GitHub Actions remain pending PR #8. Checkboxes track completed code and local verification, not merge approval.
+> **Status:** implementation complete; local checks and GitHub Actions run #44 passed on PR #8. The Playwright report is attached to that run; manual/device validation and merge review remain pending.
 
 **Goal:** Make the static PWA installable and maintainable, improve CI evidence, and document the real limits of validation.
 

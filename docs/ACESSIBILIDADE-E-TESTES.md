@@ -57,8 +57,8 @@ contêiner `node:22-alpine` para `npm ci`, unidade, TypeScript/build e verifica�
 PWA; Node.js 26.13.0/npm 11.20.0 com Playwright 1.65.0 e Chromium 158.0.8127.18
 na imagem oficial `mcr.microsoft.com/playwright:v1.65.0-noble` para e2e e captura
 emulada. O CI usa runner Ubuntu, Node.js 22.12.0 e instala Chromium com
-`npx playwright install --with-deps chromium`; a execução remota desse workflow
-deve ser conferida após abrir o PR.
+`npx playwright install --with-deps chromium`; o run #44 passou na sequência
+encadeada do PR #8.
 
 | Verificação | Comando | Resultado observado |
 | --- | --- | --- |
@@ -67,6 +67,7 @@ deve ser conferida após abrir o PR.
 | Arquivos PWA, manifest e dimensões PNG | `npm run verify:pwa` | Aprovado; shell, manifest, worker e ícones PNG 192×192/512×512 verificados |
 | Interações, estados acessíveis, responsividade e saída sem som | `npm run test:e2e` | 9/9 cenários Playwright aprovados em Chromium; `playwright-report/index.html` gerado para artefato do CI |
 | Detector Impeccable no código | `npx --yes impeccable@4.8.0 detect --json src/` | Executado após os ajustes da critique; saída `[]` |
+| GitHub Actions no PR #8 | Workflow `Validar SONORA` run #44 | Sucesso; testes, build, PWA, detectores e E2E passaram; relatório Playwright anexado |
 
 Os testes de navegador verificam o painel de personalização recolhido, seletores
 via teclado e listas nativas recolhidas, guia e retorno de foco, modo imersivo
