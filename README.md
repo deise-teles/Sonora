@@ -57,8 +57,10 @@ Os critérios de design estão em `PRODUCT.md` e `DESIGN.md`, baseados
 nas orientações oficiais do [Impeccable](https://impeccable.style/).
 Para executar a ferramenta no Codex, instale-a no projeto com
 `npx impeccable install` e siga a documentação oficial.
-**A CLI e os hooks não foram executados neste ambiente**;
-o trabalho ainda requer revisão visual e testes de acessibilidade.
+O detector CLI 4.8.0 é executado no GitHub Actions, incluindo inspeção
+da página renderizada em viewport mobile. Os hooks do Codex precisam de
+instalação local; testes participativos e manuais de acessibilidade
+permanecem pendentes.
 Testes de preferências: `npm test`.
 
 ## Direitos e licença
