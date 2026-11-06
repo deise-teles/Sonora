@@ -1,27 +1,25 @@
 /**
- * Representações visuais ilustrativas dos dados medidos.
- * A escolha de cores não implica associação universal com emoções ou instrumentos.
- * Não há strobes/flash proposital; o movimento pode ser reduzido ou pausado.
- * Referência: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API
+ * Visualizador Canvas do SONORA.
+ *
+ * As seis formas usam os mesmos indicadores aproximados da Web Audio API.
+ * Não identificam instrumentos nem emoções. O movimento decorativo é
+ * independente da informação: mesmo com movimento zero os valores mudam.
+ *
+ * Referências: docs/REFERENCIAS.md; diretrizes de movimento WCAG 2.2.
  */
 import type { Features } from "./audio";
+import { PALETTE_PRESETS } from "./preferences";
+import type { Palette, Shape, Preferences } from "./preferences";
 
-export type Palette = "ocean" | "sunset" | "mono";
-export type Shape = "rings" | "bars" | "waves";
-export type Preferences = {
-  palette: Palette;
-  shape: Shape;
-  movement: number;
-  reducedMotion: boolean;
-};
+// Compatibilidade com importações da primeira versão.
+export type { Palette, Shape, Preferences } from "./preferences";
 
-export const PALETTES: Record<Palette, [string, string, string]> = {
-  ocean: ["#43e6d4", "#78a9ff", "#f8cd90"],
-  sunset: ["#ffb86c", "#ff83ba", "#aa94ff"],
-  mono: ["#ffffff", "#c3d2e2", "#8598b0"],
-};
+export const PALETTES: Record<Palette, readonly [string, string, string]> =
+  Object.fromEntries(
+    Object.entries(PALETTE_PRESETS).map(([key, option]) => [key, option.colors]),
+  ) as Record<Palette, readonly [string, string, string]>;
 
-function line(
+function stroke(
   ctx: CanvasRenderingContext2D, color: string, width: number,
 ): void {
   ctx.strokeStyle = color;
@@ -37,6 +35,7 @@ export function drawVisualizer(
 ): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
   const width = Math.max(1, canvas.clientWidth);
   const height = Math.max(1, canvas.clientHeight);
@@ -46,61 +45,117 @@ export function drawVisualizer(
     canvas.width = pixelWidth;
     canvas.height = pixelHeight;
   }
+
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
+  // O palco permanece escuro nos dois temas para assegurar contraste
+  // consistente com as paletas brilhantes escolhidas pelo usuário.
   ctx.fillStyle = "#091827";
   ctx.fillRect(0, 0, width, height);
 
   const colors = PALETTES[options.palette];
+  const bands = [features.bass, features.mid, features.high];
   const cx = width / 2;
   const cy = height / 2;
   const size = Math.min(width, height);
-  // Sem movimento reduzido, há variação lenta de posição. Nunca flashes.
   const amount = options.reducedMotion ? 0 : options.movement / 100;
-  const phase = (timestamp / 1500) * amount;
+  const phase = (timestamp / 1800) * amount;
 
-  // Barras são a alternativa menos cinética: preferidas com movimento reduzido.
-  if (options.shape === "bars" || options.reducedMotion) {
-    [features.bass, features.mid, features.high].forEach((value, i) => {
-      const barWidth = Math.min(66, width * 0.17);
-      const spacing = Math.min(100, width * 0.27);
-      const barHeight = 18 + (value / 100) * (height * 0.55);
-      const x = cx + (i - 1) * spacing - barWidth / 2;
-      const y = cy + height * 0.25 - barHeight;
-      ctx.fillStyle = colors[i];
-      ctx.fillRect(x, y, barWidth, barHeight);
-    });
-    return;
-  }
-
-  if (options.shape === "rings") {
-    const bands = [features.bass, features.mid, features.high];
-    bands.forEach((value, i) => {
-      const base = size * (0.12 + i * 0.10);
-      const radius = base + (value / 100) * size * 0.065 * amount;
-      line(ctx, colors[i], 4 + value * 0.08);
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-    ctx.fillStyle = colors[0];
-    ctx.beginPath();
-    ctx.arc(cx, cy, 5 + features.intensity * 0.12 * amount, 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-
-  // Ondas senoidais usam bandas de energia para definir a amplitude visual.
-  [features.bass, features.mid, features.high].forEach((value, i) => {
-    const amplitude = (8 + value * 0.27) * amount;
-    line(ctx, colors[i], 3.5);
-    ctx.beginPath();
-    for (let x = 0; x <= width; x += 4) {
-      const y = cy + (i - 1) * 34 +
-        Math.sin((x / width) * Math.PI * (4 + i * 2) + phase + i) * amplitude;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+  switch (options.shape) {
+    case "bars": {
+      const barWidth = Math.min(70, width * 0.17);
+      const spacing = Math.min(108, width * 0.27);
+      bands.forEach((value, i) => {
+        const barHeight = 12 + (value / 100) * (height * 0.68);
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(cx + (i - 1) * spacing - barWidth / 2,
+          height * 0.86 - barHeight, barWidth, barHeight);
+      });
+      break;
     }
-    ctx.stroke();
-  });
+    case "rings": {
+      bands.forEach((value, i) => {
+        const radius = size * (0.13 + i * 0.105) +
+          (value / 100) * size * (0.035 + amount * 0.035);
+        stroke(ctx, colors[i], 3 + value * 0.07);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.fillStyle = colors[0];
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4 + features.intensity * 0.085, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case "waves": {
+      bands.forEach((value, i) => {
+        const amplitude = 4 + value * 0.28;
+        stroke(ctx, colors[i], 3.5);
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 4) {
+          const y = cy + (i - 1) * Math.min(35, height * 0.13) +
+            Math.sin((x / width) * Math.PI * (4 + i * 2) + phase + i) * amplitude;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      break;
+    }
+    case "radial": {
+      const rays = 60;
+      for (let i = 0; i < rays; i += 1) {
+        const bandIndex = Math.floor((i / rays) * bands.length);
+        const value = bands[bandIndex];
+        const angle = -Math.PI / 2 + (i / rays) * Math.PI * 2 + phase * 0.06;
+        const inner = size * 0.14;
+        const outer = inner + size * (0.06 + (value / 100) * 0.23);
+        stroke(ctx, colors[bandIndex], 2.5 + value * 0.025);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+        ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+        ctx.stroke();
+      }
+      break;
+    }
+    case "particles": {
+      // Coordenadas determinísticas para evitar piscadas aleatórias.
+      const perBand = 18;
+      bands.forEach((value, bandIndex) => {
+        for (let i = 0; i < perBand; i += 1) {
+          const angle = (i / perBand) * Math.PI * 2 + bandIndex * 0.37 +
+            Math.sin(phase + i * 0.31) * amount * 0.2;
+          const radius = size * (0.14 + bandIndex * 0.105) +
+            (value / 100) * size * 0.095;
+          ctx.fillStyle = colors[bandIndex];
+          ctx.globalAlpha = 0.55 + value / 250;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(angle) * radius,
+            cy + Math.sin(angle) * radius, 2 + value * 0.035, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.globalAlpha = 1;
+      break;
+    }
+    case "ribbon": {
+      bands.forEach((value, i) => {
+        const amplitude = 5 + value * 0.24;
+        const offset = (i - 1) * height * 0.12;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 4) {
+          const y = cy + offset +
+            Math.sin(x / width * Math.PI * (3 + i) + phase + i) * amplitude;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        stroke(ctx, colors[i], 5 + value * 0.04);
+        ctx.globalAlpha = 0.72;
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      break;
+    }
+  }
 }

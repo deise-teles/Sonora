@@ -20,8 +20,21 @@ jobs:
           node-version: "22"
       - name: Instalar dependências
         run: npm install --no-audit --no-fund
+      - name: Testar preferências de tema e visualização
+        run: npm test
       - name: Verificar TypeScript e gerar PWA
         run: npm run build
+      - name: Impeccable — detector do código de interface
+        run: npx --yes impeccable@4.8.0 detect --github src/
+      - name: Impeccable — verificação visual mobile (informativa)
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/sonora-preview.log 2>&1 &
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npx --yes impeccable@4.8.0 detect --viewport 390x844 http://127.0.0.1:4173
+        continue-on-error: true
       - name: Verificar arquivos básicos da versão estática
         run: |
           test -f dist/index.html
