@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">SONORA, ondas em círculo</title>
+  <rect width="512" height="512" rx="110" fill="#07121f"/>
+  <circle cx="256" cy="256" r="172" fill="none" stroke="#183e53" stroke-width="20"/>
+  <circle cx="256" cy="256" r="110" fill="none" stroke="#39e0cf" stroke-width="22"/>
+  <path d="M105 256h58l28-66 46 133 42-102 27 58 22-23h79" fill="none" stroke="#ffc987" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
