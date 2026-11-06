@@ -25,6 +25,17 @@
 - Incorporar trabalhos científicos confiáveis à bibliografia apenas após consulta e leitura crítica.
 - Registrar como as fontes embasam decisões do produto e da avaliação, evitando citações ornamentais.
 
+## Metodologia de design da interface
+
+11. BAKAUS, Paul. **Impeccable: design vocabulary for agents**.
+Disponível em: https://impeccable.style/ e
+https://github.com/pbakaus/impeccable .
+Finalidade: orientar hierarquia, tokens, responsividade e inspeção de
+interface. É recurso metodológico e ferramenta de revisão, não
+referência científica sobre surdez nem dependência em tempo de execução.
+A CLI e o detector ainda não foram executados nesta iteração;
+a instalação/execução é uma etapa pendente no ambiente Codex.
+
 ## Política de dependências
 
 Qualquer nova biblioteca deverá registrar: nome, licença, versão testada, URL oficial, finalidade, alternativas consideradas e impacto de acessibilidade/privacidade. Pacotes transitivos são documentados pelo arquivo de lock gerado ao instalar dependências.
