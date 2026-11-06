@@ -44,6 +44,23 @@ A instalação PWA varia por navegador/dispositivo e normalmente requer HTTPS ou
 
 O código está comentado em português nos pontos em que descreve decisões, algoritmos, limitações e comportamentos não triviais. Bibliotecas e APIs têm referências oficiais no documento de referências; isso **não** substitui fundamentação científica. Todo resultado da pesquisa, especialmente sobre preferências da comunidade surda, dependerá de coleta e avaliação reais. Deve-se declarar a participação de ferramentas de IA conforme as regras da instituição.
 
+## Personalização e revisão de interface
+
+O aplicativo permite tema claro, escuro ou seguir o dispositivo; sete
+paletas (Oceano, Pôr do sol, Monocromático, Aurora, Brasa, Tropical,
+Elétrica) e seis visualizações (círculos, barras, ondas, radial,
+constelação e faixas). As preferências são salvas localmente, quando
+o navegador permitir. O palco visual permanece escuro para favorecer
+o contraste das cores.
+
+Os critérios de design estão em `PRODUCT.md` e `DESIGN.md`, baseados
+nas orientações oficiais do [Impeccable](https://impeccable.style/).
+Para executar a ferramenta no Codex, instale-a no projeto com
+`npx impeccable install` e siga a documentação oficial.
+**A CLI e os hooks não foram executados neste ambiente**;
+o trabalho ainda requer revisão visual e testes de acessibilidade.
+Testes de preferências: `npm test`.
+
 ## Direitos e licença
 
 Consulte a licença existente no arquivo LICENSE. Use apenas áudios próprios, licenciados ou para os quais você tenha autorização de uso. O projeto **não** distribui obras musicais de terceiros.
