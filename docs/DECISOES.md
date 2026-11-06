@@ -35,6 +35,18 @@
 - **Motivo:** não tratar a comunidade surda como público uniforme.
 - **Consequência:** textos claros, controles independentes do áudio, sem flashes, movimento reduzido e posterior validação participativa.
 
+## D-007 — Temas e ampliação visual com rastreabilidade
+
+- **Data:** 05/11/2026
+- **Estado:** proposto na branch de evolução; sujeito à revisão.
+- **Decisão:** temas claro, escuro e sistema usam tokens CSS sem alterar a análise.
+- **Visualização:** sete paletas e seis formas compartilham os mesmos indicadores;
+  o palco permanece escuro para contraste consistente das cores.
+- **Acessibilidade:** movimento reduzido elimina deslocamento decorativo sem esconder valores.
+- **Design:** PRODUCT.md e DESIGN.md documentam contexto e critérios associados
+  às diretrizes do Impeccable. O detector automático ainda precisa ser executado.
+- **Testes:** preferência local validada automaticamente; revisão visual e acessível pendente.
+
 ## D-006 — Transparência de apoio por IA
 
 - **Data:** 05/11/2026
