@@ -26,7 +26,8 @@ Sem datas de entrega fixadas pela instituição; o escopo pode mudar após revis
 - [x] Registrar PRODUCT.md e DESIGN.md para revisão de design.
 - [x] Incluir testes unitários para preferências e tema.
 - [ ] Conferir contraste, capturas mobile/desktop e navegação em navegador.
-- [ ] Executar detector e auditoria Impeccable no ambiente Codex.
+- [x] Executar detector oficial Impeccable no GitHub Actions (fonte e viewport mobile).
+- [ ] Habilitar hooks Impeccable no Codex e revisar manualmente a interface.
 
 ## Fase 2 — Acessibilidade e experiência
 
