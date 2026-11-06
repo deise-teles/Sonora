@@ -122,13 +122,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!immersive || fullscreenActive) return;
-    const leaveExpandedView = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setImmersive(false);
+    if (!immersive) return;
+    const leaveImmersiveView = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // Solicitar saída explícita do Fullscreen API e fechar o fallback CSS.
+      if (document.fullscreenElement === stageRef.current && document.exitFullscreen) {
+        void document.exitFullscreen();
+      }
+      setImmersive(false);
     };
-    window.addEventListener("keydown", leaveExpandedView);
-    return () => window.removeEventListener("keydown", leaveExpandedView);
-  }, [immersive, fullscreenActive]);
+    window.addEventListener("keydown", leaveImmersiveView);
+    return () => window.removeEventListener("keydown", leaveImmersiveView);
+  }, [immersive]);
 
   useEffect(() => {
     if (engineRef.current) setOutputVolume(engineRef.current, volume, muted);
@@ -271,7 +276,7 @@ export default function App() {
             <path d="M22 2a20 20 0 0 1 0 40 M22 2a20 20 0 0 0 0 40"
               fill="none" stroke="currentColor" strokeWidth="2.5" opacity=".65" />
           </svg>
-          <span>SONORA <small>music experience</small></span>
+          <span>SONORA <small>visualização musical acessível</small></span>
         </div>
         <div className="header-actions">
           <label htmlFor="theme">Tema</label>
@@ -326,6 +331,9 @@ export default function App() {
             role="img"
             aria-label="Visualização artística das características do áudio. Os valores equivalentes de intensidade e frequências estão apresentados em texto logo abaixo."
           />
+          {!fileName && <p className="stage-empty-help">
+            Escolha um arquivo para visualizar suas características. Você também pode explorar em silêncio: volume a 0% mantém a análise visual. O guia “Entenda a música” explica os indicadores.
+          </p>}
           <div className="stage-caption">
             <span>{visualsPaused ? "Visual pausado" :
               playing ? "Reproduzindo e analisando" : "Selecione um áudio para começar"}</span>
@@ -412,32 +420,39 @@ export default function App() {
           />
         </div>
 
-        <aside className="control-card" aria-labelledby="control-heading">
-          <h2 id="control-heading">Personalize a experiência</h2>
-          <p>As associações entre cores e música são escolhas de visualização, não significados universais.</p>
+        <aside className="control-card" aria-label="Personalização da experiência">
+          <details className="personalize-disclosure">
+            <summary>
+              <h2 id="control-heading">Personalize a experiência</h2>
+              <span>Paletas, formas e movimento</span>
+            </summary>
+            <div className="personalize-content">
+              <p>As associações entre cores e música são escolhas de visualização, não significados universais.</p>
 
-          <VisualControls preferences={preferences}
-            onPaletteChange={(palette) => changePreference("palette", palette)}
-            onShapeChange={(shape) => changePreference("shape", shape)} />
+              <VisualControls preferences={preferences}
+                onPaletteChange={(palette) => changePreference("palette", palette)}
+                onShapeChange={(shape) => changePreference("shape", shape)} />
 
-          <label htmlFor="movement">Intensidade do movimento: {preferences.movement}%</label>
-          <input id="movement" type="range" min="0" max="100" step="5"
-            value={preferences.movement}
-            onChange={(event) => changePreference("movement", Number(event.target.value))} />
+              <label htmlFor="movement">Intensidade do movimento: {preferences.movement}%</label>
+              <input id="movement" type="range" min="0" max="100" step="5"
+                value={preferences.movement}
+                onChange={(event) => changePreference("movement", Number(event.target.value))} />
 
-          <label className="check-row" htmlFor="reduce">
-            <input id="reduce" type="checkbox" checked={preferences.reducedMotion}
-              onChange={(event) => changePreference("reducedMotion", event.target.checked)} />
-            <span>Reduzir movimentos</span>
-          </label>
-          <button className="secondary-button" type="button"
-            aria-pressed={visualsPaused}
-            onClick={() => setVisualsPaused((previous) => !previous)}>
-            {visualsPaused ? "Retomar visualização" : "Pausar visualização"}
-          </button>
-          <button className="text-button" type="button" onClick={resetPreferences}>
-            Restaurar configurações
-          </button>
+              <label className="check-row" htmlFor="reduce">
+                <input id="reduce" type="checkbox" checked={preferences.reducedMotion}
+                  onChange={(event) => changePreference("reducedMotion", event.target.checked)} />
+                <span>Reduzir movimentos</span>
+              </label>
+              <button className="secondary-button" type="button"
+                aria-pressed={visualsPaused}
+                onClick={() => setVisualsPaused((previous) => !previous)}>
+                {visualsPaused ? "Retomar visualização" : "Pausar visualização"}
+              </button>
+              <button className="text-button" type="button" onClick={resetPreferences}>
+                Restaurar configurações
+              </button>
+            </div>
+          </details>
         </aside>
       </section>
 

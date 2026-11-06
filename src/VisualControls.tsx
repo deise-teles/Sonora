@@ -76,13 +76,16 @@ export default function VisualControls({
             </button>
           ))}
         </div>
-        <label htmlFor="palette-list">Também pela lista nativa</label>
-        <select id="palette-list" value={preferences.palette}
-          onChange={(event) => selectPalette(event.target.value as Palette)}>
-          {Object.entries(PALETTE_PRESETS).map(([id, palette]) => (
-            <option key={id} value={id}>{palette.label}</option>
-          ))}
-        </select>
+        <details className="native-choice">
+          <summary>Usar lista nativa</summary>
+          <label htmlFor="palette-list">Paleta de cores</label>
+          <select id="palette-list" value={preferences.palette}
+            onChange={(event) => selectPalette(event.target.value as Palette)}>
+            {Object.entries(PALETTE_PRESETS).map(([id, palette]) => (
+              <option key={id} value={id}>{palette.label}</option>
+            ))}
+          </select>
+        </details>
       </fieldset>
 
       <fieldset className="visual-choice-group">
@@ -97,13 +100,16 @@ export default function VisualControls({
             </button>
           ))}
         </div>
-        <label htmlFor="shape-list">Também pela lista nativa</label>
-        <select id="shape-list" value={preferences.shape}
-          onChange={(event) => selectShape(event.target.value as Shape)}>
-          {SHAPE_OPTIONS.map(({ value, label }) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
+        <details className="native-choice">
+          <summary>Usar lista nativa</summary>
+          <label htmlFor="shape-list">Formato da visualização</label>
+          <select id="shape-list" value={preferences.shape}
+            onChange={(event) => selectShape(event.target.value as Shape)}>
+            {SHAPE_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </details>
       </fieldset>
       <p className="sr-only" role="status" aria-live="polite">
         {status || `Paleta ${paletteLabel}; ${shapeLabel}.`}
