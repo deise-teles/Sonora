@@ -29,6 +29,10 @@
 
 ## Casos de teste manuais
 
+As opções de cor e forma devem ser testadas também no modo claro, sem
+depender apenas de diferenças cromáticas para explicar os indicadores.
+O palco permanece escuro nos dois temas para manter as cores visíveis.
+
 | ID | Cenário | Resultado esperado | Situação |
 | --- | --- | --- | --- |
 | T-01 | Navegação só por teclado | Tab, espaço e enter operam controles | Pendente |
@@ -41,6 +45,10 @@
 | T-08 | Mobile e desktop | Sem corte de controles e texto legível | Pendente |
 | T-09 | Leitor de tela | Rótulos e estados compreensíveis | Pendente |
 | T-10 | Sensibilidade visual | Sem flashes e com possibilidade de pausa | Pendente |
+| T-11 | Tema do aplicativo | Claro, escuro e sistema alteram a interface sem mudar o áudio | Pendente |
+| T-12 | Paletas e formas | Sete paletas e seis formas operáveis com rótulos e teclado | Pendente |
+| T-13 | Movimento zero | Indicadores continuam informativos mesmo sem deslocamento decorativo | Pendente |
+| T-14 | Troca de tema | Preferências persistem e acompanham alteração do dispositivo em modo sistema | Pendente |
 
 ## Avaliação participativa
 
