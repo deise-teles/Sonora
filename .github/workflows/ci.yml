@@ -26,7 +26,7 @@ jobs:
         run: npm run build
       - name: Impeccable — detector do código de interface
         run: npx --yes impeccable@4.8.0 detect --github src/
-      - name: Impeccable — verificação visual mobile (informativa)
+      - name: Impeccable — verificação visual mobile
         run: |
           npm run preview -- --host 127.0.0.1 > /tmp/sonora-preview.log 2>&1 &
           for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -34,7 +34,6 @@ jobs:
             sleep 1
           done
           npx --yes impeccable@4.8.0 detect --viewport 390x844 http://127.0.0.1:4173
-        continue-on-error: true
       - name: Verificar arquivos básicos da versão estática
         run: |
           test -f dist/index.html
