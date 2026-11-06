@@ -33,8 +33,9 @@ https://github.com/pbakaus/impeccable .
 Finalidade: orientar hierarquia, tokens, responsividade e inspeção de
 interface. É recurso metodológico e ferramenta de revisão, não
 referência científica sobre surdez nem dependência em tempo de execução.
-A CLI e o detector ainda não foram executados nesta iteração;
-a instalação/execução é uma etapa pendente no ambiente Codex.
+O detector CLI 4.8.0 foi executado pelo GitHub Actions, com
+revisão do código e da página renderizada em viewport mobile.
+Os hooks de desenvolvimento no Codex não foram instalados.
 
 ## Política de dependências
 
