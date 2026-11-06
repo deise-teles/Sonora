@@ -8,7 +8,7 @@
  * Fundamento: Web Audio API / AnalyserNode
  * https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode
  */
-import { calculateBandLevel, calculateRms, sanitizeFeatures } from "./audio-math";
+import { calculateBandLevel, calculateRms, sanitizeFeatures } from "./audio-math.ts";
 
 export type Features = {
   intensity: number; // 0 a 100: amplitude RMS normalizada para a interface
@@ -25,29 +25,39 @@ export const EMPTY_FEATURES: Features = {
 export type AudioEngine = {
   context: AudioContext;
   analyser: AnalyserNode;
+  gain: GainNode;
   waveform: Uint8Array<ArrayBuffer>;
   spectrum: Uint8Array<ArrayBuffer>;
   baseline: number;
   lastPeakAt: number;
 };
 
-/** Conecta apenas uma vez o elemento de áudio à Web Audio API. */
+/** Conecta apenas uma vez o elemento à análise e depois ao ganho de saída. */
 export function createAudioEngine(element: HTMLAudioElement): AudioEngine {
   const context = new AudioContext();
   const source = context.createMediaElementSource(element);
   const analyser = context.createAnalyser();
+  const gain = context.createGain();
   analyser.fftSize = 2048;
   analyser.smoothingTimeConstant = 0.72;
   source.connect(analyser);
-  analyser.connect(context.destination);
+  analyser.connect(gain);
+  gain.connect(context.destination);
   return {
     context,
     analyser,
+    gain,
     waveform: new Uint8Array(analyser.fftSize),
     spectrum: new Uint8Array(analyser.frequencyBinCount),
     baseline: 0,
     lastPeakAt: 0,
   };
+}
+
+/** Ajusta apenas a saída audível; a análise continua antes do nó de ganho. */
+export function setOutputVolume(engine: AudioEngine, volume: number, muted = false): void {
+  const bounded = Number.isFinite(volume) ? Math.max(0, Math.min(100, volume)) : 100;
+  engine.gain.gain.value = muted ? 0 : bounded / 100;
 }
 
 /**

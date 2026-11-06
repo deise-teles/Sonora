@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
-  createAudioEngine, EMPTY_FEATURES, sampleAudio,
+  createAudioEngine, EMPTY_FEATURES, sampleAudio, setOutputVolume,
 } from "./audio";
 import type { AudioEngine, Features } from "./audio";
+import { recordPeak, resetPeakHistory, visiblePeaks } from "./peak-history";
 import { drawVisualizer } from "./visualizer";
 import { PALETTE_PRESETS, SHAPE_OPTIONS, parsePreferences, resolveTheme } from "./preferences";
 import type { Palette, Preferences, Shape, ThemeMode } from "./preferences";
 
 const STORAGE_KEY = "sonora:preferencias:v1";
 const MAX_FILE_BYTES = 200 * 1024 * 1024;
+const PEAK_RETENTION_MS = 1_000;
 
 /**
  * As preferências não são informações musicais nem pessoais.
@@ -52,8 +54,11 @@ function Meter({ label, value, description }: {
 export default function App() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileNameRef = useRef("");
   const engineRef = useRef<AudioEngine | null>(null);
   const fileUrlRef = useRef<string | null>(null);
+  const latestFeaturesRef = useRef<Features>(EMPTY_FEATURES);
+  const peakHistoryRef = useRef<number[]>([]);
   const preferencesRef = useRef<Preferences>(initialPreferences());
   const visualsPausedRef = useRef(false);
 
@@ -64,10 +69,14 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(100);
+  const [muted, setMuted] = useState(false);
+  const [peakCount, setPeakCount] = useState(0);
   const [error, setError] = useState("");
 
   preferencesRef.current = preferences;
   visualsPausedRef.current = visualsPaused;
+  fileNameRef.current = fileName;
 
   useEffect(() => {
     try {
@@ -88,6 +97,10 @@ export default function App() {
   }, [preferences.theme]);
 
   useEffect(() => {
+    if (engineRef.current) setOutputVolume(engineRef.current, volume, muted);
+  }, [volume, muted]);
+
+  useEffect(() => {
     let id = 0;
     let lastTextUpdate = 0;
     let lastReducedPaint = 0;
@@ -95,16 +108,30 @@ export default function App() {
     // O desenho independe da renderização do React: evita render a cada frame.
     function tick(time: number) {
       const audio = audioRef.current;
+      const active = Boolean(audio && !audio.paused && engineRef.current);
+      if (active) {
+        const values = sampleAudio(engineRef.current!, time);
+        latestFeaturesRef.current = values;
+        if (values.peak) {
+          peakHistoryRef.current = recordPeak(
+            peakHistoryRef.current, time, PEAK_RETENTION_MS,
+          );
+        }
+      }
+
+      // Pausar o visual congela a apresentação, mas o analisador continua
+      // acompanhando a faixa para manter a linha de base e não perder eventos.
       if (!visualsPausedRef.current) {
-        const active = Boolean(audio && !audio.paused && engineRef.current);
-        const values = active ? sampleAudio(engineRef.current!, time) : EMPTY_FEATURES;
+        const values = fileNameRef.current ? latestFeaturesRef.current : EMPTY_FEATURES;
         const reduced = preferencesRef.current.reducedMotion;
         if (canvasRef.current && (!reduced || time - lastReducedPaint >= 1000)) {
           drawVisualizer(canvasRef.current, values, preferencesRef.current, time);
           lastReducedPaint = time;
         }
-        if (time - lastTextUpdate >= 250) {
-          setFeatures(values);
+        if (active && time - lastTextUpdate >= 250) {
+          const peaks = visiblePeaks(peakHistoryRef.current, time, PEAK_RETENTION_MS);
+          setFeatures({ ...values, peak: peaks.length > 0 });
+          setPeakCount(peaks.length);
           lastTextUpdate = time;
         }
       }
@@ -147,6 +174,9 @@ export default function App() {
     audio.src = url;
     audio.load();
     setFeatures(EMPTY_FEATURES);
+    latestFeaturesRef.current = EMPTY_FEATURES;
+    peakHistoryRef.current = resetPeakHistory();
+    setPeakCount(0);
     if (engineRef.current) {
       engineRef.current.baseline = 0;
       engineRef.current.lastPeakAt = 0;
@@ -167,6 +197,7 @@ export default function App() {
     setError("");
     try {
       if (!engineRef.current) engineRef.current = createAudioEngine(audio);
+      setOutputVolume(engineRef.current, volume, muted);
       // Resume deve ocorrer após gesto explícito do usuário (política do navegador).
       await engineRef.current.context.resume();
       await audio.play();
@@ -233,7 +264,7 @@ export default function App() {
           <div className="stage-caption">
             <span>{visualsPaused ? "Visual pausado" :
               playing ? "Reproduzindo e analisando" : "Selecione um áudio para começar"}</span>
-            <span>Picos de energia: {features.peak ? "detectado (estimado)" : "sem pico recente"}</span>
+            <span>Picos estimados na janela de 1 s: {peakCount}</span>
           </div>
 
           <div className="player">
@@ -248,6 +279,16 @@ export default function App() {
               onClick={() => { void togglePlayback(); }}
               disabled={!fileName}>
               {playing ? "Pausar áudio" : "Reproduzir"}
+            </button>
+          </div>
+          <div className="audio-output-controls">
+            <label htmlFor="volume">Volume de saída: {volume}%</label>
+            <input id="volume" type="range" min="0" max="100" step="1" value={volume}
+              onChange={(event) => setVolume(Number(event.target.value))}
+              disabled={!fileName} />
+            <button type="button" className="secondary-button" disabled={!fileName}
+              aria-pressed={muted} onClick={() => setMuted((previous) => !previous)}>
+              {muted ? "Reativar áudio" : "Silenciar áudio"}
             </button>
           </div>
           <div className="track-info">
@@ -274,6 +315,18 @@ export default function App() {
             onPause={() => setPlaying(false)}
             onEnded={() => setPlaying(false)}
             onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+            onSeeking={() => {
+              // Uma busca pula trechos da linha do tempo; eventos anteriores não
+              // devem aparecer como picos da nova posição da música.
+              peakHistoryRef.current = resetPeakHistory();
+              latestFeaturesRef.current = EMPTY_FEATURES;
+              setFeatures(EMPTY_FEATURES);
+              setPeakCount(0);
+              if (engineRef.current) {
+                engineRef.current.baseline = 0;
+                engineRef.current.lastPeakAt = 0;
+              }
+            }}
             onLoadedMetadata={(event) => {
               const value = event.currentTarget.duration;
               setDuration(Number.isFinite(value) ? value : 0);
