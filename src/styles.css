@@ -70,6 +70,7 @@
 }
 
 * { box-sizing: border-box; }
+p { text-wrap: pretty; }
 html { background: var(--page); }
 body {
   margin: 0;
@@ -173,10 +174,11 @@ h2 { font-size: 22px; letter-spacing: -.02em; margin: 0 0 11px; line-height: 1.3
 .palette-option[aria-pressed="true"]::after, .shape-option[aria-pressed="true"]::after {
   content: "Selecionada"; color: var(--text); font-size: 11px; font-weight: 750;
 }
+.shape-option[aria-pressed="true"]::after { position: absolute; bottom: 6px; left: 8px; }
 .palette-swatches { display: flex; gap: 4px; }
 .palette-swatches i { width: 20px; height: 12px; border: 1px solid #00000050; border-radius: 3px; }
 .shape-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.shape-option { display: flex; align-items: center; gap: 9px; text-align: left; }
+.shape-option { position: relative; display: flex; align-items: center; gap: 9px; text-align: left; min-height: 84px; padding-bottom: 25px; }
 .shape-option svg { flex: none; width: 42px; height: 36px; }
 .shape-option span { min-width: 0; line-height: 1.35; }
 .palette-preview { display: flex; gap: 8px; margin-top: 11px; }
