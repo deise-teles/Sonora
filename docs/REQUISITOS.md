@@ -9,7 +9,7 @@
 | RF-03 | Intensidade | Mostrar variações aproximadas de amplitude ao longo da reprodução |
 | RF-04 | Frequências | Exibir energia em bandas baixa, média e alta, sem rotular instrumentos |
 | RF-05 | Picos | Mostrar indicação aproximada de picos de energia, sem prometer BPM |
-| RF-06 | Personalização | Cor, forma, movimento e configuração persistente no dispositivo |
+| RF-06 | Personalização | Tema claro/escuro/sistema, sete paletas, seis formas, movimento e persistência local |
 | RF-07 | Controle visual | Pausar animação independentemente do áudio |
 | RF-08 | Acessibilidade | Foco, rótulos, opção de movimento reduzido, legenda textual |
 | RF-09 | Privacidade | Não enviar o arquivo para servidor ou coletar telemetria no MVP |
@@ -32,7 +32,7 @@ Reconhecimento de instrumentos, emoções, BPM confiável, inteligência artific
 
 1. Abrir interface e selecionar uma música local autorizada.
 2. Reproduzir e ver alterações de amplitude e faixas de frequência.
-3. Mudar a forma, paleta e intensidade das animações.
+3. Mudar a forma, paleta, tema e intensidade das animações, incluindo opções com movimento reduzido.
 4. Pausar o visual, manter áudio tocando e retomar quando desejado.
 5. Recarregar e observar preferências mantidas quando o armazenamento local permitir.
 6. Demonstrar o cache do **aplicativo**, explicando que arquivos musicais não ficam disponíveis após fechar a página.
