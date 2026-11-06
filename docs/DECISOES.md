@@ -77,3 +77,44 @@
 - **Decisão:** descrever RMS como amplitude e bandas como magnitudes da escala do `AnalyserNode`, não como energia física.
 - **Motivo:** os dados são normalizados para apresentação e dependem da escala dB do analisador e da taxa de amostragem.
 - **Consequência:** não comparar os números como medições calibradas entre dispositivos ou arquivos.
+
+## D-011 — Cache offline versionado somente para a interface
+
+- **Data:** 05/11/2026
+- **Estado:** adotado para v0.2
+- **Decisão:** versionar o shell em `sonora-app-shell-v2`, pré-carregar arquivos de interface e ícones e remover caches antigos somente com o prefixo `sonora-app-shell-`.
+- **Motivo:** permitir atualizar a interface offline sem reter áudio do usuário nem apagar caches de outros aplicativos.
+- **Consequência:** o shell requer uma primeira visita online; navegadores podem remover o cache e suporte de instalação varia.
+
+## D-012 — Playwright para regressão de interface em Chromium
+
+- **Data:** 05/11/2026
+- **Estado:** adotado para CI v0.2
+- **Decisão:** adicionar `@playwright/test` 1.65.0, licença Apache-2.0, com browser Chromium e cenários pequenos para interação real.
+- **Motivo:** os testes Node não cobrem foco, teclado, modo imersivo, PWA instalado nem análise em navegador.
+- **Alternativas consideradas:** manter apenas testes unitários ou criar uma camada de DOM simulada; ambas deixariam lacunas de browser e a camada simulada teria custo de manutenção semelhante.
+- **Consequência:** CI baixa Chromium e leva mais tempo; o pacote é só de desenvolvimento. Referência oficial em `docs/REFERENCIAS.md`.
+
+## D-013 — Hosts adicionais do Vite são opt-in por variável
+
+- **Data:** 05/11/2026
+- **Estado:** adotado para v0.2
+- **Decisão:** remover o domínio fixo de túnel e manter a proteção padrão de host do Vite; permitir exceções temporárias por `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
+- **Motivo:** não vincular o repositório a um túnel expirável nem desativar a validação de host.
+- **Consequência:** cada ambiente que usa túnel declara seu host confiável em tempo de execução.
+
+## D-014 — Modo imersivo com saída e fallback
+
+- **Data:** 05/11/2026
+- **Estado:** adotado para v0.2
+- **Decisão:** usar Fullscreen API quando disponível e classe CSS expandida como fallback, mantendo botão explícito de saída e Escape.
+- **Motivo:** ampliar o palco sem prender o usuário nem esconder permanentemente player e legenda.
+- **Consequência:** modo expandido permanece dentro da página quando a API está ausente ou bloqueada.
+
+## D-015 — Personalização como etapa opcional
+
+- **Data:** 06/11/2026
+- **Estado:** adotado após critique Impeccable para v0.2
+- **Decisão:** manter paletas e formas visíveis quando o usuário abre Personalizar, mas recolher esse painel por padrão e revelar listas nativas sob demanda.
+- **Motivo:** reduzir escolhas antes da primeira reprodução sem remover opções, navegação por teclado ou controles nativos.
+- **Consequência:** a página inicial destaca a visualização e o player; quem deseja ajustar a experiência abre o disclosure nativo.

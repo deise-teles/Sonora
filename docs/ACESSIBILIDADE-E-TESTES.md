@@ -1,6 +1,6 @@
 # Acessibilidade e plano de testes
 
-**Status:** critérios definidos, execução e validação com participantes pendentes.
+**Status:** critérios definidos; automação Chromium e testes unitários executados; validação manual, leitores de tela, dispositivos físicos e participantes pendentes.
 
 ## Princípios aplicados ao protótipo
 
@@ -49,6 +49,79 @@ O palco permanece escuro nos dois temas para manter as cores visíveis.
 | T-12 | Paletas e formas | Sete paletas e seis formas operáveis com rótulos e teclado | Pendente |
 | T-13 | Movimento zero | Indicadores continuam informativos mesmo sem deslocamento decorativo | Pendente |
 | T-14 | Troca de tema | Preferências persistem e acompanham alteração do dispositivo em modo sistema | Pendente |
+
+## Evidência automatizada da versão 0.2
+
+Ambientes separados executados localmente: Node.js 22.23.4/npm 10.9.9 no
+contêiner `node:22-alpine` para `npm ci`, unidade, TypeScript/build e verificação
+PWA; Node.js 26.13.0/npm 11.20.0 com Playwright 1.65.0 e Chromium 158.0.8127.18
+na imagem oficial `mcr.microsoft.com/playwright:v1.65.0-noble` para e2e e captura
+emulada. O CI usa runner Ubuntu, Node.js 22.12.0 e instala Chromium com
+`npx playwright install --with-deps chromium`; a execução remota desse workflow
+deve ser conferida após abrir o PR.
+
+| Verificação | Comando | Resultado observado |
+| --- | --- | --- |
+| Matemática, analisador, preferências, histórico, formas e service worker | `npm test` | 30 testes aprovados em instalação limpa |
+| Tipos e build | `npm run build` | Aprovado em instalação limpa; TypeScript sem erros e Vite gerou a distribuição |
+| Arquivos PWA, manifest e dimensões PNG | `npm run verify:pwa` | Aprovado; shell, manifest, worker e ícones PNG 192×192/512×512 verificados |
+| Interações, estados acessíveis, responsividade e saída sem som | `npm run test:e2e` | 9/9 cenários Playwright aprovados em Chromium; `playwright-report/index.html` gerado para artefato do CI |
+| Detector Impeccable no código | `npx --yes impeccable@4.8.0 detect --json src/` | Executado após os ajustes da critique; saída `[]` |
+
+Os testes de navegador verificam o painel de personalização recolhido, seletores
+via teclado e listas nativas recolhidas, guia e retorno de foco, modo imersivo
+alternativo/Escape, análise de um WAV sintético com ganho zero,
+Fullscreen API/Escape quando suportada, arquivo inválido, movimento reduzido, cache offline sem música e larguras 320,
+375, 768 e 1440 px. São evidências automatizadas em Chromium desktop, não testes
+de gestos físicos, Safari/iOS, leitores de tela nem medição de contraste.
+
+## Revisão de interface Impeccable 4.8.0
+
+Duas avaliações independentes foram autorizadas e concluídas em 06/11/2026.
+A avaliação visual foi baseada nos componentes e nos estilos; seu autor não
+conseguiu iniciar o preview por falta de npm naquele ambiente. A avaliação de
+evidências contou os testes declarados e revisou o plano WCAG, mas também não
+dispunha de Node ou browser. Separadamente, a equipe renderizou a página em
+390×844 e executou o detector Impeccable 4.8.0 no código (saída `[]`) e na
+visualização (saída sem achados, código de saída 0).
+
+| Heurística de Nielsen | Nota / 4 |
+| --- | ---: |
+| Visibilidade do estado | 3 |
+| Correspondência com o mundo real | 3 |
+| Controle e liberdade | 4 |
+| Consistência e padrões | 3 |
+| Prevenção de erros | 3 |
+| Reconhecimento em vez de memorização | 3 |
+| Flexibilidade e eficiência | 3 |
+| Estética e minimalismo | 2 |
+| Recuperação de erros | 3 |
+| Ajuda e documentação | 3 |
+
+A revisão reconheceu como pontos fortes os controles independentes de áudio e
+visual, a informação textual paralela às cores e os limites conceituais claros.
+O principal risco era apresentar escolhas demais antes da primeira reprodução.
+O painel agora é opcional e recolhido por padrão; a instrução inicial explica
+como começar, que volume zero mantém a análise e onde encontrar o guia. Também
+foram localizados os descritores da marca e reforçada a saída de Escape no
+Fullscreen API após a regressão automatizada. Permanecem pendentes avaliação
+manual, leitores de tela, contraste, zoom, dispositivos reais e participantes.
+As notas são uma heurística de revisão, não uma declaração de conformidade WCAG.
+
+## Pendências manuais antes de homologar
+
+- [ ] Conferir contraste AA de texto, controles e foco em ambos os temas e em estados selecionados.
+- [ ] Percorrer toda a interface com teclado, NVDA ou leitor equivalente; verificar nomes, estados e ordem de foco.
+- [ ] Testar instalação/offline/atualização em Chrome Android e Safari iOS suportados.
+- [ ] Testar arquivos MP3/WAV autorizados e codecs variáveis; sem som e com saída em 0%.
+- [ ] Conferir zoom de 200%, orientação móvel, área de toque e navegação real no dispositivo.
+- [ ] Realizar avaliação participativa apenas com aprovação institucional, consentimento e plano de dados definidos.
+
+O detector Impeccable é avaliação heurística automatizada. A revisão renderizada
+do detector permanece informativa, pois a inicialização do navegador interno teve
+instabilidade no CI anterior. Os testes Playwright separados são bloqueantes.
+Não afirmar conformidade integral WCAG 2.2 nem eficácia assistiva a partir destes
+resultados.
 
 ## Avaliação participativa
 

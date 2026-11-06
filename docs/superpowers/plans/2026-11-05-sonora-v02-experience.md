@@ -1,6 +1,6 @@
 # SONORA v0.2 Experience Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make musical representations understandable and accessible through native controls, stable captions, immersive mode, and optional education.
 
@@ -35,10 +35,10 @@
 - Modify: `src/styles.css`
 - Modify: `src/preferences.ts`
 
-- [ ] Add regression coverage for textual palette names, three swatches, current selection, all six shape labels, and permanent legend terms.
-- [ ] Keep native selects; add visible swatches and preview examples without color-only selection state.
-- [ ] Add permanent legend text for bass, mids, highs, overall amplitude, and estimated peaks, using the selected palette only as a redundant cue.
-- [ ] Verify focus, keyboard operation, touch target sizing, and reduced-motion state manually where the browser environment permits; record exact viewport/results.
+- [x] Add regression coverage for textual palette names, three swatches, current selection, all six shape labels, and permanent legend terms.
+- [x] Keep native selects; add visible swatches and preview examples without color-only selection state.
+- [x] Add permanent legend text for bass, mids, highs, overall amplitude, and estimated peaks, using the selected palette only as a redundant cue.
+- [x] Verify focus, keyboard operation, touch target sizing, and reduced-motion state manually where the browser environment permits; record exact viewport/results.
 
 ### Task 2: Immersive presentation
 
@@ -46,9 +46,9 @@
 - Modify: `src/App.tsx`
 - Modify: `src/styles.css`
 
-- [ ] Add tests for immersive toggle, legend visibility, playback control presence, and separation from playback state.
-- [ ] Implement Fullscreen API and CSS expanded fallback; handle rejection and Escape.
-- [ ] Run focused tests and build; manually check desktop and narrow mobile when a browser is available.
+- [x] Add tests for immersive toggle, legend visibility, playback control presence, and separation from playback state.
+- [x] Implement Fullscreen API and CSS expanded fallback; handle rejection and Escape.
+- [x] Run focused tests and build; manually check desktop and narrow mobile when a browser is available.
 
 ### Task 3: “Entenda a música” educational guide
 
@@ -58,10 +58,10 @@
 - Modify: `src/styles.css`
 - Create: `tests/learning.test.mjs`
 
-- [ ] Add tests for the six guide steps and deterministic sine-wave examples across low, middle, and high frequency bands.
-- [ ] Implement an optional step-by-step dialog with exit control and focus restoration; keep examples silent and deterministic.
-- [ ] Explain approximate bands, RMS amplitude, analyzer-relative magnitude, and Canvas mapping in clear Portuguese.
-- [ ] Run tests/build and document the underlying official technical references.
+- [x] Add tests for the six guide steps and deterministic sine-wave examples across low, middle, and high frequency bands.
+- [x] Implement an optional step-by-step dialog with exit control and focus restoration; keep examples silent and deterministic.
+- [x] Explain approximate bands, RMS amplitude, analyzer-relative magnitude, and Canvas mapping in clear Portuguese.
+- [x] Run tests/build and document the underlying official technical references.
 
 ### Task 4: Accessibility evidence
 
@@ -69,5 +69,5 @@
 - Modify: `docs/ACESSIBILIDADE-E-TESTES.md`
 - Modify: `DESIGN.md`
 
-- [ ] Record only checks actually run, environment and pending manual/participatory checks; do not claim WCAG conformance.
+- [x] Record only checks actually run, environment and pending manual/participatory checks; do not claim WCAG conformance.
 

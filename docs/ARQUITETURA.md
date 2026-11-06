@@ -9,6 +9,7 @@
 - **Canvas 2D:** representação visual de amplitude e distribuição espectral relativa.
 - **Manifest + Service Worker nativos:** interface instalável em plataformas compatíveis e cache de recursos estáticos, sem extensão PWA de terceiros.
 - **localStorage:** armazena apenas escolhas visuais, nunca os dados da música.
+- **Playwright:** dependência apenas de desenvolvimento para testes de navegador Chromium; não entra no build do app.
 
 ## Fluxo dos dados
 
@@ -37,7 +38,15 @@ O arquivo é referenciado por `URL.createObjectURL`, não transmitido a backend.
 
 ## Offline
 
-Na instalação do service worker após abrir o site online, ele armazena o HTML e descobre os assets de build referidos no HTML. Navegações usam a interface em cache se a rede falhar. O primeiro acesso ainda requer rede e o browser pode descartar cache. Instalação varia por plataforma; validar com navegador e dispositivo reais. O cache **não** inclui músicas locais selecionadas.
+O service worker `sonora-app-shell-v2` precacheia o HTML, manifest, ícones SVG/PNG e assets hashados descobertos no HTML. As navegações usam rede primeiro e `index.html` em cache como fallback. Assets estáticos usam cache-first após o precache. Na ativação, remove somente caches antigos com prefixo `sonora-app-shell-`; caches de outros apps e o prefixo reservado `sonora-audio-` são preservados. O worker ignora origem externa, `blob:` e caminhos que não sejam shell ou `/assets/`; música local nunca entra no cache. O primeiro acesso requer rede e o navegador pode descartar cache. Os testes exercitam instalação, atualização, fallback offline, filtro de áudio e distribuição final.
+
+## Interface e atualização do Canvas
+
+O React mantém controles e descrições textuais; `requestAnimationFrame` atualiza Canvas. O intervalo de movimento reduzido limita repintura e congela a fase decorativa sem remover valores. `VisualControls` mantém botões de prévia e selects sincronizados com as mesmas preferências; `VisualLegend` descreve escalas; `LearningGuide` usa desenhos determinísticos que não produzem áudio. O modo imersivo usa Fullscreen API com fallback CSS e saída explícita/Escape.
+
+O build é estático. `npm ci` instala o lockfile; CI roda testes Node, build, verificação de assets, detector Impeccable e testes e2e Playwright. A inspeção visual renderizada do Impeccable é informativa pela instabilidade já observada em inicialização do navegador interno; Playwright é bloqueante.
+
+Para expor o servidor de desenvolvimento a um túnel confiável, Vite aceita a variável `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` (lista separada por vírgulas). O repositório não fixa host de túnel nem define `allowedHosts: true`.
 
 ## Limitações de protótipo
 

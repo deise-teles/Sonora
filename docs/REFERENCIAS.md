@@ -16,11 +16,13 @@
 10. MDN. **AnalyserNode.getByteFrequencyData()**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/getByteFrequencyData . Finalidade: leitura dos valores em bytes da escala espectral definida pelo analisador.
 11. MDN. **AnalyserNode.maxDecibels**. Disponível em: https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/maxDecibels . Finalidade: documentar o limite superior da conversão de resultados FFT em bytes.
 12. W3C. **Web Audio API 1.1**. Disponível em: https://www.w3.org/TR/webaudio/ . Finalidade: especificação normativa de `AnalyserNode`, resolução espectral, suavização e métodos de amostragem.
+13. MICROSOFT. **Playwright Test: documentação de instalação e CI**. Disponível em: https://playwright.dev/docs/intro e https://playwright.dev/docs/ci . Versão testada: `@playwright/test` 1.65.0; licença Apache-2.0. Finalidade: testes e2e de interações, teclado, reprodução local e service worker em Chromium. É dependência de desenvolvimento; não é enviada ao build. Alternativas consideradas: testes de DOM simulados ou somente testes Node, que não cobrem APIs e foco reais do navegador.
+14. VITE. **Server Options — `server.allowedHosts`**. Disponível em: https://vite.dev/config/server-options . Finalidade: documentar a variável opt-in `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`, sem host de túnel fixo ou permissão ampla.
 
 ## Diretrizes de acessibilidade
 
-13. WORLD WIDE WEB CONSORTIUM (W3C). **Web Content Accessibility Guidelines (WCAG) 2.2**. Disponível em: https://www.w3.org/TR/WCAG22/ .
-14. W3C BRASIL. **Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2: tradução em português**. Disponível em: https://www.w3c.br/traducoes/wcag/wcag22-pt-BR/ .
+15. WORLD WIDE WEB CONSORTIUM (W3C). **Web Content Accessibility Guidelines (WCAG) 2.2**. Disponível em: https://www.w3.org/TR/WCAG22/ .
+16. W3C BRASIL. **Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.2: tradução em português**. Disponível em: https://www.w3c.br/traducoes/wcag/wcag22-pt-BR/ .
 
 ## Pesquisa acadêmica: levantamento ainda pendente
 
@@ -31,15 +33,23 @@
 
 ## Metodologia de design da interface
 
-15. BAKAUS, Paul. **Impeccable: design vocabulary for agents**.
+17. BAKAUS, Paul. **Impeccable: design vocabulary for agents**.
 Disponível em: https://impeccable.style/ e
 https://github.com/pbakaus/impeccable .
 Finalidade: orientar hierarquia, tokens, responsividade e inspeção de
 interface. É recurso metodológico e ferramenta de revisão, não
 referência científica sobre surdez nem dependência em tempo de execução.
-O detector CLI 4.8.0 foi executado pelo GitHub Actions, com
-revisão do código e da página renderizada em viewport mobile.
-Os hooks de desenvolvimento no Codex não foram instalados.
+O pacote oficial CLI 4.8.0 foi instalado no projeto temporariamente para ler
+`SKILL.md`, `PRODUCT.md`/`DESIGN.md` e referências de craft; os artefatos
+temporários foram removidos. Comando de verificação executado localmente:
+`.agents/skills/impeccable/scripts/impeccable detect --json src/` → `[]`.
+O CI repete o detector de fonte com `npx --yes impeccable@4.8.0 detect --github src/`.
+A documentação de `/audit`, `/critique`, `/polish`, `/adapt` e `/onboard` descreve
+fluxos de revisão do agente; não são comandos do binário CLI. A revisão visual
+renderizada do detector permanece informativa por instabilidade do navegador
+interno já observada. Playwright cobre interações browser em etapa CI bloqueante.
+Os hooks locais não foram instalados. Nenhuma dessas ferramentas substitui
+contraste medido, revisão manual, usuários ou estudo acadêmico.
 
 ## Política de dependências
 

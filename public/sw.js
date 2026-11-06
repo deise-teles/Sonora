@@ -4,8 +4,11 @@
  * O áudio aberto pelo usuário usa uma blob: URL temporária e NÃO entra no cache.
  * Referência: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
  */
-const CACHE = "sonora-app-shell-v1";
-const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
+const CACHE = "sonora-app-shell-v2";
+const CORE = [
+  "/", "/index.html", "/manifest.webmanifest", "/icon.svg",
+  "/icon-192.png", "/icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {

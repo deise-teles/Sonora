@@ -1,6 +1,6 @@
 # SONORA v0.2 Audio Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make local audio indicators and estimated peaks testable, retained, and independent of output volume.
 
@@ -40,11 +40,11 @@
 - `calculateBandLevel(spectrum: ArrayLike<number>, sampleRate: number, fftSize: number, lowHz: number, highHz: number): number` returns normalized relative analyser magnitude in `[0,100]` over bins inside Nyquist.
 - `sanitizeFeatures(features: Features): Features` clamps finite indicator fields and clears invalid peak data.
 
-- [ ] Write tests for silence, a known-amplitude sine period, mixed sine amplitudes, clipped/invalid samples, and expected single-bin band placement at 44.1 kHz and 8 kHz.
-- [ ] Run `npm test`; verify new expectations fail before implementation.
-- [ ] Implement pure calculations in `src/audio-math.ts`, documenting RMS amplitude and byte-frequency magnitudes as relative—not physical energy.
-- [ ] Use the pure functions from `sampleAudio` and retain the existing bands 20–250, 250–2,000, and 2,000–8,000 Hz with Nyquist clipping.
-- [ ] Run `npm test` and `npm run build`; expected all tests and TypeScript/build pass.
+- [x] Write tests for silence, a known-amplitude sine period, mixed sine amplitudes, clipped/invalid samples, and expected single-bin band placement at 44.1 kHz and 8 kHz.
+- [x] Run `npm test`; verify new expectations fail before implementation.
+- [x] Implement pure calculations in `src/audio-math.ts`, documenting RMS amplitude and byte-frequency magnitudes as relative—not physical energy.
+- [x] Use the pure functions from `sampleAudio` and retain the existing bands 20–250, 250–2,000, and 2,000–8,000 Hz with Nyquist clipping.
+- [x] Run `npm test` and `npm run build`; expected all tests and TypeScript/build pass.
 
 ### Task 2: Peak history and playback lifecycle
 
@@ -59,11 +59,11 @@
 - `visiblePeaks(history, presentedAt, retentionMs)` returns retained timestamps without changing detection time.
 - `resetPeakHistory()` creates an empty event history; callers clear peak baseline/cooldown on a new file or seek.
 
-- [ ] Write sequence tests with a short event at `t=110`, presentation at `t=250`, expiry after the retention window, and a second event in the same UI interval.
-- [ ] Run the focused test and verify it fails because the history API is absent.
-- [ ] Replace transient-only UI state with retained peak presentation; choose and document a 1,000 ms visibility window.
-- [ ] Reset peak state on file replacement and seek; ensure pause/resume leaves timeline state consistent and does not fabricate peaks.
-- [ ] Run `npm test` and `npm run build`; expected all lifecycle regression tests and build pass.
+- [x] Write sequence tests with a short event at `t=110`, presentation at `t=250`, expiry after the retention window, and a second event in the same UI interval.
+- [x] Run the focused test and verify it fails because the history API is absent.
+- [x] Replace transient-only UI state with retained peak presentation; choose and document a 1,000 ms visibility window.
+- [x] Reset peak state on file replacement and seek; ensure pause/resume leaves timeline state consistent and does not fabricate peaks.
+- [x] Run `npm test` and `npm run build`; expected all lifecycle regression tests and build pass.
 
 ### Task 3: Independent volume control
 
@@ -78,10 +78,10 @@
 - Source connects to analyser, analyser connects to gain, gain connects to destination.
 - Volume is UI state from 0 to 100; initial value 100; it is not persisted.
 
-- [ ] Add a regression assertion for analyser-before-gain graph wiring and volume range plus independent mute/unmute.
-- [ ] Run focused tests to demonstrate the graph/control behavior is missing.
-- [ ] Add a labeled `type=range` volume input and explicit mute toggle; gain changes must not change `sampleAudio` inputs.
-- [ ] Run `npm test` and `npm run build`; expected graph and UI state tests pass.
+- [x] Add a regression assertion for analyser-before-gain graph wiring and volume range plus independent mute/unmute.
+- [x] Run focused tests to demonstrate the graph/control behavior is missing.
+- [x] Add a labeled `type=range` volume input and explicit mute toggle; gain changes must not change `sampleAudio` inputs.
+- [x] Run `npm test` and `npm run build`; expected graph and UI state tests pass.
 
 ### Task 4: Document signal interpretation
 
@@ -90,6 +90,6 @@
 - Modify: `docs/REFERENCIAS.md`
 - Modify: `docs/DECISOES.md`
 
-- [ ] Document RMS amplitude, analyser dB-to-byte mapping, bands, sample-rate/Nyquist behavior, thresholds, peak retention/cooldown, and limits.
-- [ ] Verify every cited API source exists and no scientific claim or citation is invented.
+- [x] Document RMS amplitude, analyser dB-to-byte mapping, bands, sample-rate/Nyquist behavior, thresholds, peak retention/cooldown, and limits.
+- [x] Verify every cited API source exists and no scientific claim or citation is invented.
 
