@@ -5,7 +5,8 @@ import {
 } from "./audio";
 import type { AudioEngine, Features } from "./audio";
 import { drawVisualizer } from "./visualizer";
-import type { Palette, Preferences, Shape } from "./visualizer";
+import { PALETTE_PRESETS, SHAPE_OPTIONS, parsePreferences, resolveTheme } from "./preferences";
+import type { Palette, Preferences, Shape, ThemeMode } from "./preferences";
 
 const STORAGE_KEY = "sonora:preferencias:v1";
 const MAX_FILE_BYTES = 200 * 1024 * 1024;
@@ -15,24 +16,18 @@ const MAX_FILE_BYTES = 200 * 1024 * 1024;
  * Se o armazenamento local estiver bloqueado, o SONORA continua funcionando.
  */
 function initialPreferences(): Preferences {
-  const reduceBySystem = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  const base: Preferences = {
-    palette: "ocean", shape: "rings", movement: 45, reducedMotion: reduceBySystem,
-  };
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Partial<Preferences> | null;
-    if (!saved) return base;
-    return {
-      palette: saved.palette === "sunset" || saved.palette === "mono" ? saved.palette : "ocean",
-      shape: saved.shape === "bars" || saved.shape === "waves" ? saved.shape : "rings",
-      movement: typeof saved.movement === "number"
-        ? Math.max(0, Math.min(100, saved.movement)) : base.movement,
-      reducedMotion: typeof saved.reducedMotion === "boolean" ? saved.reducedMotion : base.reducedMotion,
-    };
+    return parsePreferences(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"), reduced);
   } catch {
-    return base;
+    return parsePreferences(null, reduced);
   }
 }
+
+/**
+ * O modo "Sistema" acompanha mudanças de preferência do dispositivo.
+ * data-theme aciona os tokens de cor do CSS sem afetar o sinal de áudio.
+ */
 
 function formatTime(value: number): string {
   if (!Number.isFinite(value)) return "0:00";
@@ -81,6 +76,16 @@ export default function App() {
       // Safari/modos privados podem rejeitar escrita sem impedir uso do app.
     }
   }, [preferences]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.theme = resolveTheme(preferences.theme, media.matches);
+    };
+    apply();
+    media.addEventListener?.("change", apply);
+    return () => media.removeEventListener?.("change", apply);
+  }, [preferences.theme]);
 
   useEffect(() => {
     let id = 0;
@@ -171,10 +176,9 @@ export default function App() {
   }
 
   function resetPreferences() {
-    setPreferences({
-      palette: "ocean", shape: "rings", movement: 45,
-      reducedMotion: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
-    });
+    setPreferences(parsePreferences(
+      null, window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+    ));
   }
 
   return (
@@ -184,7 +188,19 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">◉</span>
           <span>SONORA <small>music experience</small></span>
         </div>
-        <span className="research-badge">Protótipo acadêmico</span>
+        <div className="header-actions">
+          <label htmlFor="theme">Tema</label>
+          <select
+            id="theme"
+            value={preferences.theme}
+            onChange={(event) => changePreference("theme", event.target.value as ThemeMode)}
+          >
+            <option value="system">Do dispositivo</option>
+            <option value="light">Claro</option>
+            <option value="dark">Escuro</option>
+          </select>
+          <span className="research-badge">Protótipo acadêmico</span>
+        </div>
       </header>
 
       <section className="intro" aria-labelledby="intro-title">
@@ -273,17 +289,23 @@ export default function App() {
           <label htmlFor="palette">Paleta de cores</label>
           <select id="palette" value={preferences.palette}
             onChange={(event) => changePreference("palette", event.target.value as Palette)}>
-            <option value="ocean">Oceano (verde e azul)</option>
-            <option value="sunset">Pôr do sol (laranja e rosa)</option>
-            <option value="mono">Alto contraste (tons claros)</option>
+            {Object.entries(PALETTE_PRESETS).map(([id, palette]) => (
+              <option key={id} value={id}>{palette.label}</option>
+            ))}
           </select>
+          <div className="palette-preview" role="img"
+            aria-label={`Cores da paleta ${PALETTE_PRESETS[preferences.palette].label}`}>
+            {PALETTE_PRESETS[preferences.palette].colors.map((color, i) => (
+              <span key={i} style={{ backgroundColor: color }} aria-hidden="true" />
+            ))}
+          </div>
 
           <label htmlFor="shape">Formato da visualização</label>
           <select id="shape" value={preferences.shape}
             onChange={(event) => changePreference("shape", event.target.value as Shape)}>
-            <option value="rings">Círculos</option>
-            <option value="bars">Barras</option>
-            <option value="waves">Ondas</option>
+            {SHAPE_OPTIONS.map((shape) => (
+              <option key={shape.value} value={shape.value}>{shape.label}</option>
+            ))}
           </select>
 
           <label htmlFor="movement">Intensidade do movimento: {preferences.movement}%</label>
