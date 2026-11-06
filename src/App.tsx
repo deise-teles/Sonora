@@ -185,7 +185,12 @@ export default function App() {
     <main className="shell">
       <header className="site-header">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">◉</span>
+          <svg className="brand-mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+            <circle cx="22" cy="22" r="5" fill="currentColor" />
+            <circle cx="22" cy="22" r="12" fill="none" stroke="currentColor" strokeWidth="3" />
+            <path d="M22 2a20 20 0 0 1 0 40 M22 2a20 20 0 0 0 0 40"
+              fill="none" stroke="currentColor" strokeWidth="2.5" opacity=".65" />
+          </svg>
           <span>SONORA <small>music experience</small></span>
         </div>
         <div className="header-actions">
@@ -204,7 +209,6 @@ export default function App() {
       </header>
 
       <section className="intro" aria-labelledby="intro-title">
-        <p className="eyebrow">Música além do som</p>
         <h1 id="intro-title">Explore a música <span>de outra forma.</span></h1>
         <p>Transforme características do áudio em formas, cores e movimentos.
           Você escolhe como visualizar. Esta é uma experiência experimental,
@@ -215,7 +219,6 @@ export default function App() {
         <div className="stage-card">
           <div className="stage-heading">
             <div>
-              <p className="eyebrow">VISUALIZAÇÃO SONORA</p>
               <h2>{fileName ? "Sua experiência" : "Uma nova perspectiva"}</h2>
             </div>
             <span className="privacy-label">● Processamento local</span>
@@ -282,7 +285,6 @@ export default function App() {
         </div>
 
         <aside className="control-card" aria-labelledby="control-heading">
-          <p className="eyebrow">FAÇA DO SEU JEITO</p>
           <h2 id="control-heading">Personalize a experiência</h2>
           <p>As associações entre cores e música são escolhas de visualização, não significados universais.</p>
 
@@ -331,7 +333,6 @@ export default function App() {
 
       <section className="metrics-section" aria-labelledby="metrics-title">
         <div>
-          <p className="eyebrow">ENTENDA O QUE ESTÁ VENDO</p>
           <h2 id="metrics-title">Características do áudio</h2>
           <p>Indicadores aproximados, sem identificação automática de instrumentos ou emoções.</p>
         </div>
