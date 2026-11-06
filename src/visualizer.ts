@@ -8,11 +8,11 @@
  * Referências: docs/REFERENCIAS.md; diretrizes de movimento WCAG 2.2.
  */
 import type { Features } from "./audio";
-import { PALETTE_PRESETS } from "./preferences";
-import type { Palette, Shape, Preferences } from "./preferences";
+import { PALETTE_PRESETS } from "./preferences.ts";
+import type { Palette, Shape, Preferences } from "./preferences.ts";
 
 // Compatibilidade com importações da primeira versão.
-export type { Palette, Shape, Preferences } from "./preferences";
+export type { Palette, Shape, Preferences } from "./preferences.ts";
 
 export const PALETTES: Record<Palette, readonly [string, string, string]> =
   Object.fromEntries(
@@ -54,7 +54,11 @@ export function drawVisualizer(
   ctx.fillRect(0, 0, width, height);
 
   const colors = PALETTES[options.palette];
-  const bands = [features.bass, features.mid, features.high];
+  // Canvas recebe escala limitada mesmo quando é chamado fora do analisador.
+  const clampFeature = (value: number) => Number.isFinite(value)
+    ? Math.max(0, Math.min(100, value)) : 0;
+  const bands = [clampFeature(features.bass), clampFeature(features.mid), clampFeature(features.high)];
+  const intensity = clampFeature(features.intensity);
   const cx = width / 2;
   const cy = height / 2;
   const size = Math.min(width, height);
@@ -84,7 +88,7 @@ export function drawVisualizer(
       });
       ctx.fillStyle = colors[0];
       ctx.beginPath();
-      ctx.arc(cx, cy, 4 + features.intensity * 0.085, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 4 + intensity * 0.085, 0, Math.PI * 2);
       ctx.fill();
       break;
     }

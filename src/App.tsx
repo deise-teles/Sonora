@@ -6,8 +6,11 @@ import {
 import type { AudioEngine, Features } from "./audio";
 import { peakSnapshot, recordPeak, resetPeakHistory } from "./peak-history.ts";
 import { drawVisualizer } from "./visualizer";
-import { PALETTE_PRESETS, SHAPE_OPTIONS, parsePreferences, resolveTheme } from "./preferences";
-import type { Palette, Preferences, Shape, ThemeMode } from "./preferences";
+import { parsePreferences, resolveTheme } from "./preferences";
+import type { Preferences, ThemeMode } from "./preferences";
+import VisualControls from "./VisualControls";
+import VisualLegend from "./VisualLegend";
+import LearningGuide from "./LearningGuide";
 
 const STORAGE_KEY = "sonora:preferencias:v1";
 const MAX_FILE_BYTES = 200 * 1024 * 1024;
@@ -54,6 +57,7 @@ function Meter({ label, value, description }: {
 export default function App() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const fileNameRef = useRef("");
   const engineRef = useRef<AudioEngine | null>(null);
   const fileUrlRef = useRef<string | null>(null);
@@ -72,6 +76,9 @@ export default function App() {
   const [volume, setVolume] = useState(100);
   const [muted, setMuted] = useState(false);
   const [peakCount, setPeakCount] = useState(0);
+  const [immersive, setImmersive] = useState(false);
+  const [fullscreenActive, setFullscreenActive] = useState(false);
+  const [legendVisible, setLegendVisible] = useState(true);
   const [error, setError] = useState("");
 
   function presentPeakSnapshot(now: number) {
@@ -103,6 +110,25 @@ export default function App() {
     media.addEventListener?.("change", apply);
     return () => media.removeEventListener?.("change", apply);
   }, [preferences.theme]);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const active = document.fullscreenElement === stageRef.current;
+      setFullscreenActive(active);
+      if (!active) setImmersive(false);
+    };
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  useEffect(() => {
+    if (!immersive || fullscreenActive) return;
+    const leaveExpandedView = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setImmersive(false);
+    };
+    window.addEventListener("keydown", leaveExpandedView);
+    return () => window.removeEventListener("keydown", leaveExpandedView);
+  }, [immersive, fullscreenActive]);
 
   useEffect(() => {
     if (engineRef.current) setOutputVolume(engineRef.current, volume, muted);
@@ -218,6 +244,23 @@ export default function App() {
     ));
   }
 
+  async function toggleImmersive() {
+    const stage = stageRef.current;
+    if (immersive) {
+      setImmersive(false);
+      if (document.fullscreenElement === stage && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch { /* O estado expandido continua com saída manual. */ }
+      }
+      return;
+    }
+    setLegendVisible(true);
+    setImmersive(true);
+    // Fullscreen API é uma melhoria progressiva; CSS fornece o palco expandido se faltar.
+    if (stage?.requestFullscreen && document.fullscreenEnabled) {
+      try { await stage.requestFullscreen(); } catch { setFullscreenActive(false); }
+    }
+  }
+
   return (
     <main className="shell">
       <header className="site-header">
@@ -253,12 +296,28 @@ export default function App() {
       </section>
 
       <section className="workspace" aria-label="Experiência musical interativa">
-        <div className="stage-card">
+        <div ref={stageRef}
+          className={`stage-card${immersive && !fullscreenActive ? " immersive-expanded" : ""}`}>
           <div className="stage-heading">
             <div>
               <h2>{fileName ? "Sua experiência" : "Uma nova perspectiva"}</h2>
             </div>
-            <span className="privacy-label">● Processamento local</span>
+            <div className="stage-actions">
+              <span className="privacy-label">● Processamento local</span>
+              <button type="button" className="secondary-button immersive-button"
+                aria-pressed={immersive} onClick={() => { void toggleImmersive(); }}>
+                {immersive ? "Sair do modo imersivo" : "Modo imersivo"}
+              </button>
+              {immersive && <button type="button" className="secondary-button immersive-button"
+                aria-pressed={visualsPaused}
+                onClick={() => setVisualsPaused((paused) => !paused)}>
+                {visualsPaused ? "Retomar visualização" : "Pausar visualização"}
+              </button>}
+              {immersive && <button type="button" className="secondary-button immersive-button"
+                aria-pressed={legendVisible} onClick={() => setLegendVisible((visible) => !visible)}>
+                {legendVisible ? "Ocultar legenda" : "Mostrar legenda"}
+              </button>}
+            </div>
           </div>
 
           <canvas
@@ -270,8 +329,12 @@ export default function App() {
           <div className="stage-caption">
             <span>{visualsPaused ? "Visual pausado" :
               playing ? "Reproduzindo e analisando" : "Selecione um áudio para começar"}</span>
-            <span>Picos de amplitude RMS estimados na janela de 1 s: {peakCount}</span>
           </div>
+
+          {(!immersive || legendVisible) && <VisualLegend palette={preferences.palette}
+            intensity={features.intensity} bass={features.bass} mid={features.mid}
+            high={features.high} peakCount={peakCount} />}
+          <LearningGuide />
 
           <div className="player">
             <label className="upload">
@@ -353,27 +416,9 @@ export default function App() {
           <h2 id="control-heading">Personalize a experiência</h2>
           <p>As associações entre cores e música são escolhas de visualização, não significados universais.</p>
 
-          <label htmlFor="palette">Paleta de cores</label>
-          <select id="palette" value={preferences.palette}
-            onChange={(event) => changePreference("palette", event.target.value as Palette)}>
-            {Object.entries(PALETTE_PRESETS).map(([id, palette]) => (
-              <option key={id} value={id}>{palette.label}</option>
-            ))}
-          </select>
-          <div className="palette-preview" role="img"
-            aria-label={`Cores da paleta ${PALETTE_PRESETS[preferences.palette].label}`}>
-            {PALETTE_PRESETS[preferences.palette].colors.map((color, i) => (
-              <span key={i} style={{ backgroundColor: color }} aria-hidden="true" />
-            ))}
-          </div>
-
-          <label htmlFor="shape">Formato da visualização</label>
-          <select id="shape" value={preferences.shape}
-            onChange={(event) => changePreference("shape", event.target.value as Shape)}>
-            {SHAPE_OPTIONS.map((shape) => (
-              <option key={shape.value} value={shape.value}>{shape.label}</option>
-            ))}
-          </select>
+          <VisualControls preferences={preferences}
+            onPaletteChange={(palette) => changePreference("palette", palette)}
+            onShapeChange={(shape) => changePreference("shape", shape)} />
 
           <label htmlFor="movement">Intensidade do movimento: {preferences.movement}%</label>
           <input id="movement" type="range" min="0" max="100" step="5"
