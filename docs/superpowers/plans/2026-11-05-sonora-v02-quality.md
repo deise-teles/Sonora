@@ -1,6 +1,6 @@
 # SONORA v0.2 Quality Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (recommended) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Status:** implementation complete; local checks and GitHub Actions run #44 passed on PR #8. The Playwright report is attached to that run; manual/device validation and merge review remain pending.
 
 **Goal:** Make the static PWA installable and maintainable, improve CI evidence, and document the real limits of validation.
 
@@ -38,11 +38,11 @@
 - Modify: `.github/workflows/ci.yml`
 - Create: `tests/service-worker.test.mjs`
 
-- [ ] Add tests for versioned cache names, old SONORA cache removal, offline navigation fallback, and excluding audio/blob URLs.
-- [ ] Run focused tests to establish which existing paths fail.
-- [ ] Add original SONORA PNG icons at 192×192 and 512×512, update manifest with maskable/purpose metadata, and verify exact raster dimensions.
-- [ ] Make cache version explicit; precache app shell, update on navigation, remove only old `sonora-app-shell-*` caches, and keep audio uncached.
-- [ ] Build and inspect `dist/manifest.webmanifest`, both icons, and `dist/sw.js`.
+- [x] Add tests for versioned cache names, old SONORA cache removal, offline navigation fallback, and excluding audio/blob URLs.
+- [x] Run focused tests to establish which existing paths fail.
+- [x] Add original SONORA PNG icons at 192×192 and 512×512, update manifest with maskable/purpose metadata, and verify exact raster dimensions.
+- [x] Make cache version explicit; precache app shell, update on navigation, remove only old `sonora-app-shell-*` caches, and keep audio uncached.
+- [x] Build and inspect `dist/manifest.webmanifest`, both icons, and `dist/sw.js`.
 
 ### Task 2: Reproducible dependency and CI pipeline
 
@@ -52,11 +52,11 @@
 - Modify: `.github/workflows/ci.yml`
 - Modify: `vite.config.ts`
 
-- [ ] Generate lockfile using Node.js 22.12+ and verify `npm ci` succeeds from a clean dependency state.
-- [ ] Run tests, TypeScript check, production build, and PWA artifact assertions in CI on PRs and `main` pushes using `npm ci`.
-- [ ] Pin Node version to the README-supported range and retain test/build failures as blocking.
-- [ ] Run Impeccable 4.8.0 detector on source and rendered page; inspect its exact CLI help and document command/output. Keep browser scan blocking only if stable in the runner; otherwise make startup limitation explicit while source detector remains blocking.
-- [ ] Remove the permanent tunnel hostname from Vite and use normal host behavior or a documented environment override.
+- [x] Generate lockfile using Node.js 22.12+ and verify `npm ci` succeeds from a clean dependency state.
+- [x] Configure tests, TypeScript check, production build, and PWA artifact assertions for PRs and `main` pushes using `npm ci`.
+- [x] Pin Node version to the README-supported range and retain test/build failures as blocking.
+- [x] Run Impeccable 4.8.0 detector on source and rendered page; inspect its exact CLI help and document command/output. Keep browser scan blocking only if stable in the runner; otherwise make startup limitation explicit while source detector remains blocking.
+- [x] Remove the permanent tunnel hostname from Vite and use normal host behavior or a documented environment override.
 
 ### Task 3: Documentation and evidence
 
@@ -71,8 +71,8 @@
 - Modify: `docs/REFERENCIAS.md`
 - Modify: `docs/ROADMAP.md`
 
-- [ ] Document v0.2 use, accessibility, privacy, install/tests, constraints, AI assistance, and manual acceptance steps.
-- [ ] Verify primary technical references and scientific references before including; leave unsupported claims out.
-- [ ] Record Impeccable detector version, exact commands and actual outcomes, separate automation from manual and participatory checks, and identify remaining risks.
-- [ ] Run complete `npm ci && npm test && npm run build` plus distributable artifact checks; report all outputs faithfully.
+- [x] Document v0.2 use, accessibility, privacy, install/tests, constraints, AI assistance, and manual acceptance steps.
+- [x] Verify primary technical references and scientific references before including; leave unsupported claims out.
+- [x] Record Impeccable detector version, exact commands and actual outcomes, separate automation from manual and participatory checks, and identify remaining risks.
+- [x] Run complete `npm ci && npm test && npm run build` plus distributable artifact checks; report all outputs faithfully.
 

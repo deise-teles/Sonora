@@ -51,7 +51,11 @@ a cerca de um quadro por segundo, preservando leitura dos indicadores.
 - Cabeçalho: marca SVG, seletor de tema e contexto acadêmico.
 - Palco: arquivo local, player e a visualização corrente.
 - Personalização: controles nativos para paleta, forma, movimento e pausa.
-- Métricas: nomes e descrições textuais para todos os valores.
+- Paletas e formas: botões com prévia, nome e estado `aria-pressed`, sincronizados com listas nativas.
+- Legenda permanente: texto, faixa em Hz e valor para graves, médios, agudos, amplitude RMS e picos.
+- Modo imersivo: Fullscreen API com alternativa expandida, botão de saída, pausa visual e legenda opcional.
+- Guia “Entenda a música”: seis etapas, diagramas matemáticos sem áudio e navegação sequencial.
+- Métricas: nomes e descrições textuais para todos os valores, independentes do Canvas.
 - Foco visível, mensagens de erro claras, touch e teclado.
 - Mobile: fluxo em coluna; desktop: palco ao lado das configurações.
 - Evitar elementos que poluam a hierarquia e animações decorativas dispersas.
@@ -64,18 +68,24 @@ a cerca de um quadro por segundo, preservando leitura dos indicadores.
 4. Sem movimentos excessivos, com e sem `prefers-reduced-motion`.
 5. MP3/WAV local, pausa, seek e persistência das preferências.
 6. Teste de leitor de tela e registro no documento de acessibilidade.
+7. Playwright em Chromium: paletas/formas por teclado, guia e foco, saída imersiva,
+   WAV local com ganho zero, arquivo inválido, movimento reduzido, viewport e offline.
 
 ## Impeccable
 
 Diretrizes de design consultadas em
 https://impeccable.style/ e
 https://github.com/pbakaus/impeccable .
-Detector CLI 4.8.0 executado no CI para código e visual mobile. O primeiro
-scan visual detectou cartões aninhados e legendas pequenas, corrigidos
-na interface. Consulte o workflow para o resultado mais recente.
+Detector CLI 4.8.0 executado localmente nesta branch no código (`[]`); CI mantém
+o scan de código bloqueante e o scan renderizado informativo pela instabilidade
+de inicialização observada do navegador interno. Os testes de interface Playwright
+são bloqueantes e passaram em Playwright 1.65.0 com Chromium 158.0.8127.18
+na imagem oficial; captura de viewport é evidência emulada, não de dispositivo físico.
 Para ativar o skill e hooks do Codex localmente, instale com
 `npx impeccable install`, depois utilize `$impeccable init`,
 `$impeccable audit` e `$impeccable polish` conforme a versão disponível.
 Os hooks locais ainda não foram instalados.
 
-Não substituir avaliação com usuários por avaliações de ferramenta.
+Não substituir avaliação com usuários por avaliações de ferramenta. Nenhum contraste
+foi certificado por medição nem foi declarado atendimento WCAG; confira
+`docs/ACESSIBILIDADE-E-TESTES.md`.

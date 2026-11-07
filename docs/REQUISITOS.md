@@ -6,14 +6,18 @@
 | --- | --- | --- |
 | RF-01 | Carregar arquivo local | Aceitar arquivos de áudio reconhecidos pelo navegador e explicar falhas |
 | RF-02 | Reproduzir e pausar | Controle acionável por teclado e identificável por texto |
-| RF-03 | Intensidade | Mostrar variações aproximadas de amplitude ao longo da reprodução |
-| RF-04 | Frequências | Exibir energia em bandas baixa, média e alta, sem rotular instrumentos |
-| RF-05 | Picos | Mostrar indicação aproximada de picos de energia, sem prometer BPM |
+| RF-03 | Amplitude RMS | Mostrar escala relativa de 0–100, sem alegar volume percebido ou energia física |
+| RF-04 | Bandas | Exibir magnitude espectral relativa em 20–250, 250–2.000 e 2.000–8.000 Hz; respeitar Nyquist |
+| RF-05 | Picos | Reter eventos breves entre atualizações; indicar heurística, sem prometer batida/BPM |
 | RF-06 | Personalização | Tema claro/escuro/sistema, sete paletas, seis formas, movimento e persistência local |
-| RF-07 | Controle visual | Pausar animação independentemente do áudio |
-| RF-08 | Acessibilidade | Foco, rótulos, opção de movimento reduzido, legenda textual |
-| RF-09 | Privacidade | Não enviar o arquivo para servidor ou coletar telemetria no MVP |
-| RF-10 | PWA | Manifest e abertura da interface offline após o primeiro acesso, quando compatível |
+| RF-07 | Controle visual | Pausar animação independentemente do áudio, inclusive no modo imersivo |
+| RF-08 | Acessibilidade | Foco, rótulos, estados sem cor isolada, valores textuais, movimento reduzido e legenda |
+| RF-09 | Privacidade | Não enviar o arquivo, salvar música em cache ou coletar telemetria no MVP |
+| RF-10 | PWA | Manifest, ícones PNG 192/512 e shell offline após o primeiro acesso, quando compatível |
+| RF-11 | Saída de áudio | Volume 0–100% e mute independentes da análise do sinal |
+| RF-12 | Modo imersivo | Fullscreen quando suportado, fallback expandido, legenda controlável e saída por botão/Escape |
+| RF-13 | Aprendizado | Guia passo a passo sem dependência de áudio ou afirmações universais |
+| RF-14 | Qualidade | Testes de unidade, PWA e navegador Chromium executados em PR e main |
 
 ## Não funcionais
 

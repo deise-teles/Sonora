@@ -14,6 +14,18 @@ declara eficácia assistiva antes da avaliação participativa.
 3. Escolher visualização, paleta, tema e movimento sem exigir audição.
 4. Entender o que cada gráfico representa por rótulos textuais.
 5. Pausar ou reduzir efeitos visuais independentemente do áudio.
+6. Silenciar ou reduzir a saída audível sem perder a análise visual.
+7. Consultar a legenda e aprender conceitos de frequência e amplitude sem depender de som.
+8. Expandir a visualização e sair dela por controle conhecido.
+
+## Jornada principal da versão 0.2
+
+1. Abrir o app e entender que a análise ocorre localmente.
+2. Selecionar um arquivo compatível e escolher se deseja ouvi-lo.
+3. Explorar os controles de volume, tema, paleta, forma e movimento.
+4. Ler métricas e legenda como escalas relativas, sem interpretações universais.
+5. Opcionalmente abrir “Entenda a música” e navegar/encerrar as etapas.
+6. Instalar o shell para uso offline após a visita online, sem armazenar a música.
 
 ## Regras e não objetivos
 
@@ -25,7 +37,10 @@ declara eficácia assistiva antes da avaliação participativa.
 - Não afirmar conformidade WCAG ou eficácia sem testes.
 - Registrar decisões, algoritmos, limitações e fontes de bibliotecas.
 
-## Critério de sucesso desta iteração
+## Critérios de sucesso de implementação da versão 0.2
 
-Trocar tema claro/escuro/sistema, escolher sete paletas e seis formas,
-preservar escolhas locais e não regressar reprodução nem acessibilidade.
+Controle de saída independente do analisador; picos retidos entre atualizações;
+indicadores descritos com precisão; sete paletas e seis formas; legenda textual;
+modo imersivo com rota de saída; guia sem áudio; shell PWA instalado sem cache de
+música; testes unitários e e2e reproduzíveis. Isso mede implementação, não eficácia
+assistiva nem conclusão de conformidade WCAG.
